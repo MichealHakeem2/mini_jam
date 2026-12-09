@@ -1,0 +1,7 @@
+#pragma once
+#include "../scenes/Room.h"
+
+class OutsideRoom : public Room {
+public:
+    OutsideRoom(GameState& s, const Font& f);
+};

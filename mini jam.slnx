@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="mini jam.vcxproj" />
+  <Project Path="mini jam.vcxproj" Id="1bcc0479-ff4b-4f08-a0ba-7acd62370255" />
 </Solution>

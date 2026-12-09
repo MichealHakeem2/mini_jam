@@ -1,0 +1,72 @@
+#include "LivingRoom.h"
+
+LivingRoom::LivingRoom(GameState& s, const sf::Font& f)
+    : Room(s, f, "Living room", sf::Color(195, 175, 155)),
+    closeButton(f, "Close", { 800.f, 140.f }, { 120.f, 45.f })
+{
+    setBackground("assets/backgrounds-scenes/living room.png");
+    addDoor(18.f, 465.f, 75.f, 185.f, SceneId::Outside, "Outside");
+    addDoor(1187.f, 465.f, 75.f, 185.f, SceneId::Kitchen, "Kitchen");
+
+    book.setSize({ 64.f, 50.f });
+    book.setPosition({ 560.f, 385.f });
+    book.setFillColor(sf::Color(160, 40, 40));
+    book.setOutlineThickness(2.f);
+    book.setOutlineColor(sf::Color(240, 210, 120));
+
+    addSpot(720.f, 395.f, 40.f, 40.f, 0, 0);
+    addSpot(955.f, 220.f, 70.f, 60.f, 1, 3);
+}
+
+void LivingRoom::handleEvent(const sf::Event& e, sf::RenderWindow& w) {
+    if (bookOpen) {
+        if (closeButton.isClicked(e, w)) {
+            bookOpen = false;
+            frozen = false;
+        }
+        return;
+    }
+    Room::handleEvent(e, w);
+}
+
+bool LivingRoom::onInteract() {
+    if (!near(book)) return false;
+    bookOpen = true;
+    frozen = true;
+    state.bookOpened = true;
+    return true;
+}
+
+std::string LivingRoom::prompt() const {
+    if (near(book)) return "Click or Press E to read the book";
+    return Room::prompt();
+}
+
+void LivingRoom::drawWorld(sf::RenderWindow& w) {
+    w.draw(book);
+}
+
+void LivingRoom::draw(sf::RenderWindow& w) {
+    Room::draw(w);
+    if (!bookOpen) return;
+
+    sf::RectangleShape panel({ 600.f, 400.f });
+    panel.setPosition({ 340.f, 120.f });
+    panel.setFillColor(sf::Color(30, 20, 40));
+    panel.setOutlineThickness(3.f);
+    panel.setOutlineColor(sf::Color::White);
+    w.draw(panel);
+
+    sf::Text head(font, "Ingredients to find", 36);
+    head.setPosition({ 370.f, 140.f });
+    w.draw(head);
+
+    for (int i = 0; i < 4; i++) {
+        std::string line = std::to_string(i + 1) + ". " + ingredientNames[i];
+        if (state.ingredients[i]) line += "  (found)";
+        sf::Text t(font, line, 30);
+        t.setPosition({ 370.f, 220.f + i * 50.f });
+        w.draw(t);
+    }
+    closeButton.draw(w);
+}
