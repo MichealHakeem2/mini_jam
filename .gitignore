@@ -1,0 +1,15 @@
+cat > .gitignore << 'EOF'
+.vs/
+x64/
+x86/
+Debug/
+Release/
+*.exe
+*.obj
+*.pdb
+*.ilk
+*.idb
+*.log
+*.user
+*.vcxproj.user
+EOF
