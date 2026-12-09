@@ -58,8 +58,8 @@ public:
 
         syncCone();
 
-        // Crouching does NOT hide the player
-        bool seeing = m_cone.canSee(playerBounds, solids);
+        // Crouching (stealth) hides the player from the Parrot's vision cone
+        bool seeing = !playerCrouching && m_cone.canSee(playerBounds, solids);
 
         // =================================
         // PATROL MOVEMENT
@@ -94,7 +94,7 @@ public:
         syncCone();
 
         // Recheck visibility from the new position
-        seeing = m_cone.canSee(playerBounds, solids);
+        seeing = !playerCrouching && m_cone.canSee(playerBounds, solids);
 
         m_alert.update(dt, seeing);
     }

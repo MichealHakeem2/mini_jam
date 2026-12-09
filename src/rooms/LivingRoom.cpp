@@ -2,11 +2,24 @@
 
 LivingRoom::LivingRoom(GameState& s, const sf::Font& f)
     : Room(s, f, "Living room", sf::Color(195, 175, 155)),
-    closeButton(f, "Close", { 800.f, 140.f }, { 120.f, 45.f })
+    closeButton(f, "Close", { 800.f, 140.f }, { 120.f, 45.f }),
+    parrot({ 760.f, 550.f }, 620.f, 1020.f),
+    spider({ { 315.f, 590.f }, { 405.f, 590.f }, { 405.f, 470.f } })
 {
     setBackground("assets/backgrounds-scenes/living room.png");
-    addDoor(18.f, 465.f, 75.f, 185.f, SceneId::Outside, "Outside");
-    addDoor(1187.f, 465.f, 75.f, 185.f, SceneId::Kitchen, "Kitchen");
+    addDoor(18.f, 415.f, 75.f, 185.f, SceneId::Outside, "Outside");
+    addDoor(1187.f, 415.f, 75.f, 185.f, SceneId::Kitchen, "Kitchen");
+
+    // Hiding crates (block vision cones)
+    addBox(220.f, 525.f, 75.f, 75.f);
+    addBox(420.f, 525.f, 75.f, 75.f);
+
+    // Low shelf/table for book + tutorial ingredient
+    addPlatform(530.f, 435.f, 265.f);
+
+    // High shelf + ladder for puzzle box ingredient
+    addPlatform(880.f, 280.f, 215.f);
+    addLadder(840.f, 280.f, 50.f, 320.f);
 
     book.setSize({ 64.f, 50.f });
     book.setPosition({ 560.f, 385.f });
@@ -38,12 +51,23 @@ bool LivingRoom::onInteract() {
 }
 
 std::string LivingRoom::prompt() const {
-    if (near(book)) return "Click or Press E to read the book";
+    if (near(book)) return "Press E to read the book";
     return Room::prompt();
+}
+
+void LivingRoom::updateWorld(float dt) {
+    parrot.update(dt, player.getBounds(), player.isStealth(), solids);
+    spider.update(dt, player.getBounds());
+
+    if (parrot.caughtPlayer() || spider.consumeHit()) {
+        state.goTo(SceneId::GameOver);
+    }
 }
 
 void LivingRoom::drawWorld(sf::RenderWindow& w) {
     w.draw(book);
+    parrot.draw(w, solids);
+    spider.draw(w);
 }
 
 void LivingRoom::draw(sf::RenderWindow& w) {

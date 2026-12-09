@@ -3,13 +3,15 @@
 
 #include <SFML/Graphics.hpp>
 #include <vector>
+#include <cmath>
 #include "VisionCone.h"
 
 class Bat
 {
 public:
 
-    explicit Bat(sf::Vector2f startPos)
+    explicit Bat(sf::Vector2f startPos, float verticalAmplitude = 55.f)
+        : m_startPos(startPos), m_verticalAmplitude(verticalAmplitude)
     {
         m_body.setSize({ 36.f, 24.f });
         m_body.setOrigin({ 18.f, 12.f });
@@ -17,14 +19,16 @@ public:
         m_body.setFillColor(sf::Color(140, 70, 200));
 
         // Small and narrow vision
-        m_cone.range = 110.f;
-        m_cone.fovDeg = 45.f;
+        m_cone.range = 160.f;
+        m_cone.fovDeg = 55.f;
 
         reset();
     }
 
     void reset()
     {
+        m_time = 0.f;
+        m_body.setPosition(m_startPos);
         m_alert.reset();
         m_hitReported = false;
         syncCone();
@@ -36,13 +40,15 @@ public:
         bool playerCrouching,
         const std::vector<sf::FloatRect>& solids)
     {
+        // Up and down flight pattern
+        m_time += dt;
+        float yOffset = std::sin(m_time * m_verticalSpeed) * m_verticalAmplitude;
+        m_body.setPosition({ m_startPos.x, m_startPos.y + yOffset });
+
         syncCone();
 
-        // IMPORTANT:
-        // Bat can see the player even when crouching.
-        // Crouching does NOT protect the player from the Bat.
-
-        bool seeing = m_cone.canSee(playerBounds, solids);
+        // Crouching (stealth) hides the player from the Bat's vision cone
+        bool seeing = !playerCrouching && m_cone.canSee(playerBounds, solids);
 
         m_alert.update(dt, seeing);
     }
@@ -122,6 +128,11 @@ private:
 
     vis::VisionCone m_cone;
     vis::AlertTimer m_alert;
+
+    sf::Vector2f m_startPos;
+    float m_time = 0.f;
+    float m_verticalAmplitude = 55.f;
+    float m_verticalSpeed = 2.0f;
 
     bool m_hitReported = false;
 };

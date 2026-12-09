@@ -7,7 +7,13 @@ class HUD {
 public:
     HUD(const sf::Font& f) : font(f) {}
 
-    void draw(sf::RenderWindow& w, const GameState& s, const std::string& prompt) {
+    void draw(
+        sf::RenderWindow& w,
+        const GameState& s,
+        const std::string& prompt,
+        bool isStealth = false,
+        const std::string& extraInfo = "")
+    {
         for (int i = 0; i < 4; i++) {
             sf::RectangleShape slot({ 50.f, 50.f });
             slot.setPosition({ 900.f + i * 60.f, 16.f });
@@ -22,6 +28,27 @@ public:
             heart.setFillColor(sf::Color::Red);
             w.draw(heart);
         }
+
+        // Stealth indicator
+        sf::RectangleShape stealthBox({ 145.f, 30.f });
+        stealthBox.setPosition({ 730.f, 16.f });
+        stealthBox.setFillColor(isStealth ? sf::Color(35, 110, 150) : sf::Color(45, 45, 55));
+        stealthBox.setOutlineThickness(2.f);
+        stealthBox.setOutlineColor(isStealth ? sf::Color::Cyan : sf::Color(120, 120, 130));
+        w.draw(stealthBox);
+
+        sf::Text stealthText(font, isStealth ? "STEALTH: ON" : "STEALTH: OFF", 16);
+        stealthText.setFillColor(isStealth ? sf::Color::Cyan : sf::Color(180, 180, 190));
+        stealthText.setPosition({ 740.f, 21.f });
+        w.draw(stealthText);
+
+        if (!extraInfo.empty()) {
+            sf::Text extraText(font, extraInfo, 18);
+            extraText.setFillColor(sf::Color(255, 210, 120));
+            extraText.setPosition({ 560.f, 84.f });
+            w.draw(extraText);
+        }
+
         if (s.bookOpened) {
             std::string list = "Recipe: ";
             for (int i = 0; i < 4; i++) {
@@ -34,16 +61,17 @@ public:
             listText.setPosition({ 20.f, 92.f });
             w.draw(listText);
         }
+
         if (!prompt.empty()) {
-            sf::RectangleShape box({ 440.f, 44.f });
-            box.setPosition({ 420.f, 650.f });
+            sf::RectangleShape box({ 520.f, 44.f });
+            box.setPosition({ 380.f, 650.f });
             box.setFillColor(sf::Color(15, 15, 25, 210));
             box.setOutlineThickness(2.f);
             box.setOutlineColor(sf::Color::White);
             w.draw(box);
 
-            sf::Text t(font, prompt, 24);
-            t.setPosition({ 440.f, 657.f });
+            sf::Text t(font, prompt, 22);
+            t.setPosition({ 400.f, 658.f });
             w.draw(t);
         }
     }

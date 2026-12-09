@@ -6,19 +6,22 @@
 #include "../core/GameState.h"
 #include "../ui/HUD.h"
 #include "../puzzle/SlidingPuzzle.h"
+#include "../../Player.h"
 
 class Room : public Scene {
 public:
     Room(GameState& s, const sf::Font& f, const std::string& name, sf::Color bgColorInput)
         : state(s), font(f), bgColor(bgColorInput), title(f, name, 32),
-        hint(f, "Click or press E on doors/objects | G: Game Over", 18),
-        hud(f)
+        hint(f, "A/D: Walk | Space: Jump | Shift/C: Stealth | W/S: Climb | E: Interact", 17),
+        hud(f),
+        player({ 100.f, 500.f })
     {
         title.setPosition({ 20.f, 12.f });
         hint.setPosition({ 20.f, 52.f });
         floor.setSize({ 1280.f, 120.f });
         floor.setPosition({ 0.f, floorY });
         floor.setFillColor(sf::Color(0, 0, 0, 120));
+        solids.push_back(floor.getGlobalBounds());
     }
 
     void handleEvent(const sf::Event& e, sf::RenderWindow& w) override {
@@ -41,7 +44,6 @@ public:
         }
         if (const auto* k = e.getIf<sf::Event::KeyPressed>()) {
             if (k->code == sf::Keyboard::Key::E) {
-                mousePos = w.mapPixelToCoords(sf::Mouse::getPosition(w));
                 if (!onInteract()) {
                     if (!interactDoors()) interactSpots();
                 }
@@ -49,7 +51,22 @@ public:
         }
     }
 
-    void update(float) override {
+    void update(float dt) override {
+        if (!frozen) {
+            player.update(dt, solids, platforms, ladders);
+            isOnGround = player.isOnGround();
+            if (player.consumeFallDamage()) {
+                if (state.hearts > 0) state.hearts--;
+                if (state.hearts <= 0) {
+                    state.goTo(SceneId::GameOver);
+                    return;
+                }
+            }
+        }
+
+        // Enemies keep moving even while a puzzle or book is open
+        updateWorld(dt);
+
         if (puzzle) {
             if (puzzle->isSolved()) state.ingredients[spots[activeSpot].ingredient] = true;
             if (puzzle->isClosed()) {
@@ -69,6 +86,10 @@ public:
             w.draw(floor);
         }
 
+        for (const auto& l : ladderShapes) w.draw(l);
+        for (const auto& p : platformShapes) w.draw(p);
+        for (const auto& b : boxShapes) w.draw(b);
+
         for (int i = 0; i < doors.size(); i++) {
             w.draw(doors[i].shape);
             w.draw(doors[i].label);
@@ -79,6 +100,7 @@ public:
             }
         }
         drawWorld(w);
+        player.draw(w);
 
         sf::RectangleShape topBar({ 1280.f, 125.f });
         topBar.setFillColor(sf::Color(15, 15, 25, 190));
@@ -86,7 +108,7 @@ public:
 
         w.draw(title);
         w.draw(hint);
-        hud.draw(w, state, prompt());
+        hud.draw(w, state, prompt(), player.isStealth(), extraHudInfo());
         if (puzzle) puzzle->draw(w);
     }
 
@@ -114,6 +136,36 @@ protected:
         float scale = sx < sy ? sx : sy;
         bg->setScale({ scale, scale });
         bg->setPosition({ (1280.f - w * scale) / 2.f, (720.f - h * scale) / 2.f });
+    }
+
+    void addBox(float x, float y, float width, float height, sf::Color color = sf::Color(145, 100, 55, 225)) {
+        sf::RectangleShape r({ width, height });
+        r.setPosition({ x, y });
+        r.setFillColor(color);
+        r.setOutlineThickness(2.f);
+        r.setOutlineColor(sf::Color(70, 45, 25));
+        boxShapes.push_back(r);
+        solids.push_back(sf::FloatRect(r.getPosition(), r.getSize()));
+    }
+
+    void addPlatform(float x, float y, float width, float height = 16.f, sf::Color color = sf::Color(165, 115, 70, 230)) {
+        sf::RectangleShape r({ width, height });
+        r.setPosition({ x, y });
+        r.setFillColor(color);
+        r.setOutlineThickness(2.f);
+        r.setOutlineColor(sf::Color(85, 55, 30));
+        platformShapes.push_back(r);
+        platforms.push_back(sf::FloatRect(r.getPosition(), r.getSize()));
+    }
+
+    void addLadder(float x, float y, float width, float height, sf::Color color = sf::Color(180, 145, 80, 175)) {
+        sf::RectangleShape r({ width, height });
+        r.setPosition({ x, y });
+        r.setFillColor(color);
+        r.setOutlineThickness(2.f);
+        r.setOutlineColor(sf::Color(220, 190, 115));
+        ladderShapes.push_back(r);
+        ladders.push_back(sf::FloatRect(r.getPosition(), r.getSize()));
     }
 
     void addDoor(float x, float y, float width, float height, SceneId targetScene, const std::string& text) {
@@ -144,12 +196,13 @@ protected:
         spots.push_back(sp);
     }
 
-    bool near(const sf::RectangleShape& r, float range = 65.f) const {
-        if (r.getGlobalBounds().contains(mousePos)) return true;
-        sf::Vector2f b = r.getPosition() + r.getSize() / 2.f;
-        float dx = mousePos.x - b.x;
-        float dy = mousePos.y - b.y;
-        return dx * dx + dy * dy < range * range;
+    bool near(const sf::RectangleShape& r, float padding = 45.f) const {
+        sf::FloatRect target = r.getGlobalBounds();
+        sf::FloatRect expanded(
+            { target.position.x - padding, target.position.y - padding },
+            { target.size.x + padding * 2.f, target.size.y + padding * 2.f }
+        );
+        return expanded.findIntersection(player.getBounds()).has_value();
     }
 
     bool interactDoors() {
@@ -169,7 +222,7 @@ protected:
             if (spots[i].grid == 0) {
                 state.ingredients[spots[i].ingredient] = true;
             }
-            else if (isOnGround) {
+            else if (player.isOnGround() && !player.isClimbing()) {
                 puzzle = std::make_unique<SlidingPuzzle>(font, spots[i].grid);
                 activeSpot = i;
                 frozen = true;
@@ -179,16 +232,20 @@ protected:
     }
 
     virtual bool onInteract() { return false; }
+    virtual void updateWorld(float) {}
     virtual void drawWorld(sf::RenderWindow&) {}
+    virtual std::string extraHudInfo() const { return ""; }
 
     virtual std::string prompt() const {
         for (int i = 0; i < doors.size(); i++) {
-            if (near(doors[i].shape)) return "Click or Press E: " + doors[i].name;
+            if (near(doors[i].shape)) return "Press E: Go to " + doors[i].name;
         }
         for (int i = 0; i < spots.size(); i++) {
             if (state.ingredients[spots[i].ingredient] || !near(spots[i].shape)) continue;
-            if (!state.bookOpened) return "Read the book first";
-            return spots[i].grid == 0 ? "Click or Press E to collect" : "Click or Press E to open";
+            if (!state.bookOpened) return "Read the book first!";
+            if (spots[i].grid == 0) return "Press E to collect ingredient";
+            if (!player.isOnGround() || player.isClimbing()) return "Stand on ground to open puzzle";
+            return "Press E to open puzzle";
         }
         return "";
     }
@@ -202,6 +259,13 @@ protected:
     sf::Texture bgTex;
     std::unique_ptr<sf::Sprite> bg;
     sf::RectangleShape floor;
+    Player player;
+    std::vector<sf::FloatRect> solids;
+    std::vector<sf::FloatRect> platforms;
+    std::vector<sf::FloatRect> ladders;
+    std::vector<sf::RectangleShape> boxShapes;
+    std::vector<sf::RectangleShape> platformShapes;
+    std::vector<sf::RectangleShape> ladderShapes;
     std::vector<Door> doors;
     std::vector<Spot> spots;
     std::unique_ptr<SlidingPuzzle> puzzle;

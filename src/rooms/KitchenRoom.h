@@ -1,7 +1,15 @@
 #pragma once
 #include "../scenes/Room.h"
+#include "../../Bat.h"
 
 class KitchenRoom : public Room {
 public:
-    KitchenRoom(GameState& s, const sf::Font& f);
+    KitchenRoom(GameState& s, const Font& f);
+
+protected:
+    void updateWorld(float dt) override;
+    void drawWorld(RenderWindow& w) override;
+
+private:
+    Bat bat;
 };

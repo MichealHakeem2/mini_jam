@@ -29,8 +29,9 @@ public:
             sf::Color(150, 50, 180)
         );
 
-        m_state =
+        m_initialState =
             startsAsleep ? State::Asleep : State::Awake;
+        m_state = m_initialState;
 
         m_stateTimer = 0.f;
 
@@ -106,9 +107,8 @@ public:
 
         if (m_state == State::Awake)
         {
-            // Crouching does NOT protect the player
-            // from the Witch when she is awake.
-            seeing = m_cone.canSee(
+            // Crouching (stealth) protects the player from the Witch
+            seeing = !playerCrouching && m_cone.canSee(
                 playerBounds,
                 solids
             );
@@ -216,6 +216,16 @@ public:
     bool isAsleep() const
     {
         return m_state == State::Asleep;
+    }
+
+    sf::Vector2f getPosition() const
+    {
+        return m_body.getPosition();
+    }
+
+    bool isAlertActive() const
+    {
+        return m_alert.active();
     }
 
     float secondsLeft() const

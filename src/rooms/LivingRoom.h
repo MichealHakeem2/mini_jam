@@ -1,6 +1,8 @@
 #pragma once
 #include "../scenes/Room.h"
 #include "../ui/Button.h"
+#include "../../Parrot.h"
+#include "../../Spider.h"
 
 class LivingRoom : public Room {
 public:
@@ -11,10 +13,13 @@ public:
 protected:
     bool onInteract() override;
     std::string prompt() const override;
+    void updateWorld(float dt) override;
     void drawWorld(RenderWindow& w) override;
 
 private:
     RectangleShape book;
     bool bookOpen = false;
     Button closeButton;
+    Parrot parrot;
+    Spider spider;
 };
