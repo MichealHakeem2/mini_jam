@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
     <Filter Include="Source Files">
@@ -13,10 +13,167 @@
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
       <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
     </Filter>
+    <Filter Include="src">
+      <UniqueIdentifier>{A1B2C3D4-1111-4222-8333-444455556600}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\core">
+      <UniqueIdentifier>{A1B2C3D4-1111-4222-8333-444455556601}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\scenes">
+      <UniqueIdentifier>{A1B2C3D4-1111-4222-8333-444455556602}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\rooms">
+      <UniqueIdentifier>{A1B2C3D4-1111-4222-8333-444455556603}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\items">
+      <UniqueIdentifier>{A1B2C3D4-1111-4222-8333-444455556604}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\puzzle">
+      <UniqueIdentifier>{A1B2C3D4-1111-4222-8333-444455556605}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="src\ui">
+      <UniqueIdentifier>{A1B2C3D4-1111-4222-8333-444455556606}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="mini jam.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\core\AssetManager.cpp">
+      <Filter>src\core</Filter>
+    </ClCompile>
+    <ClCompile Include="src\items\Book.cpp">
+      <Filter>src\items</Filter>
+    </ClCompile>
+    <ClCompile Include="src\items\Cauldron.cpp">
+      <Filter>src\items</Filter>
+    </ClCompile>
+    <ClCompile Include="src\items\Container.cpp">
+      <Filter>src\items</Filter>
+    </ClCompile>
+    <ClCompile Include="src\items\Ingredient.cpp">
+      <Filter>src\items</Filter>
+    </ClCompile>
+    <ClCompile Include="src\puzzle\SlidingPuzzle.cpp">
+      <Filter>src\puzzle</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rooms\KitchenRoom.cpp">
+      <Filter>src\rooms</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rooms\LivingRoom.cpp">
+      <Filter>src\rooms</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rooms\OutsideRoom.cpp">
+      <Filter>src\rooms</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rooms\PotionRoom.cpp">
+      <Filter>src\rooms</Filter>
+    </ClCompile>
+    <ClCompile Include="src\scenes\FinalScene.cpp">
+      <Filter>src\scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\scenes\GameOverScene.cpp">
+      <Filter>src\scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\scenes\SceneManager.cpp">
+      <Filter>src\scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\scenes\StartScene.cpp">
+      <Filter>src\scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\scenes\StoryScene.cpp">
+      <Filter>src\scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\scenes\SuccessScene.cpp">
+      <Filter>src\scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\Button.cpp">
+      <Filter>src\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\HUD.cpp">
+      <Filter>src\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\Panel.cpp">
+      <Filter>src\ui</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="src\core\AssetManager.h">
+      <Filter>src\core</Filter>
+    </ClInclude>
+    <ClInclude Include="src\core\GameState.h">
+      <Filter>src\core</Filter>
+    </ClInclude>
+    <ClInclude Include="src\items\Book.h">
+      <Filter>src\items</Filter>
+    </ClInclude>
+    <ClInclude Include="src\items\Cauldron.h">
+      <Filter>src\items</Filter>
+    </ClInclude>
+    <ClInclude Include="src\items\Container.h">
+      <Filter>src\items</Filter>
+    </ClInclude>
+    <ClInclude Include="src\items\Ingredient.h">
+      <Filter>src\items</Filter>
+    </ClInclude>
+    <ClInclude Include="src\puzzle\SlidingPuzzle.h">
+      <Filter>src\puzzle</Filter>
+    </ClInclude>
+    <ClInclude Include="src\rooms\KitchenRoom.h">
+      <Filter>src\rooms</Filter>
+    </ClInclude>
+    <ClInclude Include="src\rooms\LivingRoom.h">
+      <Filter>src\rooms</Filter>
+    </ClInclude>
+    <ClInclude Include="src\rooms\OutsideRoom.h">
+      <Filter>src\rooms</Filter>
+    </ClInclude>
+    <ClInclude Include="src\rooms\PotionRoom.h">
+      <Filter>src\rooms</Filter>
+    </ClInclude>
+    <ClInclude Include="src\scenes\FinalScene.h">
+      <Filter>src\scenes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\scenes\GameOverScene.h">
+      <Filter>src\scenes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\scenes\Scene.h">
+      <Filter>src\scenes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\scenes\SceneManager.h">
+      <Filter>src\scenes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\scenes\StartScene.h">
+      <Filter>src\scenes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\scenes\StoryScene.h">
+      <Filter>src\scenes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\scenes\SuccessScene.h">
+      <Filter>src\scenes</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\Button.h">
+      <Filter>src\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\HUD.h">
+      <Filter>src\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\Panel.h">
+      <Filter>src\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="resource.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\scenes\Room.h">
+      <Filter>src\scenes</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="packages.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="mini jam.rc">
+      <Filter>Resource Files</Filter>
+    </ResourceCompile>
   </ItemGroup>
 </Project>

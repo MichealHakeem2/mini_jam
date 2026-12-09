@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="packages\Microsoft.Windows.CppWinRT.2.0.220531.1\build\native\Microsoft.Windows.CppWinRT.props" Condition="Exists('packages\Microsoft.Windows.CppWinRT.2.0.220531.1\build\native\Microsoft.Windows.CppWinRT.props')" />
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Win32">
       <Configuration>Debug</Configuration>
@@ -77,6 +78,7 @@
       <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalIncludeDirectories>$(ProjectDir)src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -95,6 +97,7 @@
       <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalIncludeDirectories>$(ProjectDir)src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -111,6 +114,7 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalIncludeDirectories>$(ProjectDir)src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -129,6 +133,7 @@
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalIncludeDirectories>$(ProjectDir)src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -140,8 +145,66 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="mini jam.cpp" />
+    <ClCompile Include="src\core\AssetManager.cpp" />
+    <ClCompile Include="src\items\Book.cpp" />
+    <ClCompile Include="src\items\Cauldron.cpp" />
+    <ClCompile Include="src\items\Container.cpp" />
+    <ClCompile Include="src\items\Ingredient.cpp" />
+    <ClCompile Include="src\puzzle\SlidingPuzzle.cpp" />
+    <ClCompile Include="src\rooms\KitchenRoom.cpp" />
+    <ClCompile Include="src\rooms\LivingRoom.cpp" />
+    <ClCompile Include="src\rooms\OutsideRoom.cpp" />
+    <ClCompile Include="src\rooms\PotionRoom.cpp" />
+    <ClCompile Include="src\scenes\FinalScene.cpp" />
+    <ClCompile Include="src\scenes\GameOverScene.cpp" />
+    <ClCompile Include="src\scenes\SceneManager.cpp" />
+    <ClCompile Include="src\scenes\StartScene.cpp" />
+    <ClCompile Include="src\scenes\StoryScene.cpp" />
+    <ClCompile Include="src\scenes\SuccessScene.cpp" />
+    <ClCompile Include="src\ui\Button.cpp" />
+    <ClCompile Include="src\ui\HUD.cpp" />
+    <ClCompile Include="src\ui\Panel.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="resource.h" />
+    <ClInclude Include="src\core\AssetManager.h" />
+    <ClInclude Include="src\core\GameState.h" />
+    <ClInclude Include="src\items\Book.h" />
+    <ClInclude Include="src\items\Cauldron.h" />
+    <ClInclude Include="src\items\Container.h" />
+    <ClInclude Include="src\items\Ingredient.h" />
+    <ClInclude Include="src\puzzle\SlidingPuzzle.h" />
+    <ClInclude Include="src\rooms\KitchenRoom.h" />
+    <ClInclude Include="src\rooms\LivingRoom.h" />
+    <ClInclude Include="src\rooms\OutsideRoom.h" />
+    <ClInclude Include="src\rooms\PotionRoom.h" />
+    <ClInclude Include="src\scenes\FinalScene.h" />
+    <ClInclude Include="src\scenes\GameOverScene.h" />
+    <ClInclude Include="src\scenes\Room.h" />
+    <ClInclude Include="src\scenes\Scene.h" />
+    <ClInclude Include="src\scenes\SceneManager.h" />
+    <ClInclude Include="src\scenes\StartScene.h" />
+    <ClInclude Include="src\scenes\StoryScene.h" />
+    <ClInclude Include="src\scenes\SuccessScene.h" />
+    <ClInclude Include="src\ui\Button.h" />
+    <ClInclude Include="src\ui\HUD.h" />
+    <ClInclude Include="src\ui\Panel.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="packages.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="mini jam.rc" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
+    <Import Project="packages\Microsoft.Windows.CppWinRT.2.0.220531.1\build\native\Microsoft.Windows.CppWinRT.targets" Condition="Exists('packages\Microsoft.Windows.CppWinRT.2.0.220531.1\build\native\Microsoft.Windows.CppWinRT.targets')" />
   </ImportGroup>
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('packages\Microsoft.Windows.CppWinRT.2.0.220531.1\build\native\Microsoft.Windows.CppWinRT.props')" Text="$([System.String]::Format('$(ErrorText)', 'packages\Microsoft.Windows.CppWinRT.2.0.220531.1\build\native\Microsoft.Windows.CppWinRT.props'))" />
+    <Error Condition="!Exists('packages\Microsoft.Windows.CppWinRT.2.0.220531.1\build\native\Microsoft.Windows.CppWinRT.targets')" Text="$([System.String]::Format('$(ErrorText)', 'packages\Microsoft.Windows.CppWinRT.2.0.220531.1\build\native\Microsoft.Windows.CppWinRT.targets'))" />
+  </Target>
 </Project>
