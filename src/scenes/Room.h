@@ -1,4 +1,3 @@
-
 #pragma once
 
 #include <algorithm>
@@ -6,7 +5,6 @@
 #include <cstdint>
 #include <iostream>
 #include <memory>
-#include <optional>
 #include <string>
 #include <vector>
 
@@ -19,9 +17,15 @@
 #include "../ui/HUD.h"
 #include "../puzzle/SlidingPuzzle.h"
 #include "../puzzle/ConnectPuzzle.h"
+#include "../puzzle/TarotPuzzle.h"
 #include "../props/PushableBox.h"
 #include "../../Player.h"
 
+// Spot "grid" codes:
+//   0  = direct collection (press E)
+//   3  = sliding puzzle 3x3
+//   4  = connect puzzle
+//   5  = tarot puzzle
 class Room : public Scene {
 public:
 
@@ -156,10 +160,8 @@ public:
                     if (ing >= 0 && ing < 7) {
                         state.ingredientPuzzlesSolved[ing] = true;
 
-                        spots[activeSpot].shape.setOutlineColor(
-                            sf::Color(120, 240, 140));
-
-                        spots[activeSpot].shape.setOutlineThickness(3.f);
+                        // Collected automatically: no extra E press needed
+                        state.ingredients[ing] = true;
                     }
                 }
 
@@ -168,6 +170,8 @@ public:
                 }
             }
 
+            // The puzzle closes itself shortly after being solved
+            // (or when the player presses Close)
             if (puzzle->isClosed()) {
 
                 puzzle.reset();
@@ -216,11 +220,9 @@ public:
         for (const auto& b : pushables)
             b.draw(w);
 
-        for (const auto& d : doors) {
-            if (d.sprite)
-                w.draw(*d.sprite);
-            else
-                w.draw(d.shape);
+        for (int i = 0; i < static_cast<int>(doors.size()); i++) {
+            w.draw(doors[i].shape);
+            w.draw(doors[i].label);
         }
 
         // Draw ingredient images
@@ -265,14 +267,10 @@ public:
 
         player.draw(w);
 
-        for (const auto& d : doors)
-            w.draw(d.label);
-
         // Bigger transparent top bar
         sf::RectangleShape topBar({ 1280.f, 165.f });
         topBar.setPosition({ 0.f, 0.f });
         topBar.setFillColor(sf::Color(15, 15, 25, 145));
-
         w.draw(topBar);
 
         w.draw(title);
@@ -324,8 +322,6 @@ protected:
 
         bool requiresPuzzle = false;
         bool puzzleSolved = false;
-
-        std::optional<sf::Sprite> sprite;
     };
 
     void setBackground(const std::string& path) {
@@ -533,8 +529,7 @@ protected:
 
     void addDoor(float x, float y, float width, float height,
         SceneId targetScene, const std::string& text,
-        bool needsPuzzle = false,
-        const std::string& texPath = "") {
+        bool needsPuzzle = false) {
 
         sf::RectangleShape r({ width, height });
 
@@ -558,24 +553,6 @@ protected:
             needsPuzzle,
             false
             });
-
-        if (!texPath.empty()) {
-            const sf::Texture* tex = AssetManager::get(texPath);
-            if (tex != nullptr) {
-                sf::Vector2u sz = tex->getSize();
-                float s = std::min(
-                    width / static_cast<float>(sz.x),
-                    height / static_cast<float>(sz.y));
-
-                sf::Sprite sp(*tex);
-                sp.setScale({ s, s });
-                sp.setPosition({
-                    x + (width - sz.x * s) * 0.5f,
-                    y + (height - sz.y * s) * 0.5f
-                    });
-                doors.back().sprite = sp;
-            }
-        }
     }
 
     void addSpot(float x, float y, float width, float height,
@@ -681,13 +658,19 @@ protected:
             }
             else if (player.isOnGround()) {
 
-                // Fourth ingredient uses ConnectPuzzle
-                if (spots[i].grid == 4) {
+                if (spots[i].grid == 5) {
 
+                    // Tarot puzzle
+                    puzzle = std::make_unique<TarotPuzzle>(font);
+                }
+                else if (spots[i].grid == 4) {
+
+                    // Connect puzzle
                     puzzle = std::make_unique<ConnectPuzzle>(font);
                 }
                 else {
 
+                    // Sliding puzzle (grid = size)
                     puzzle = std::make_unique<SlidingPuzzle>(
                         font,
                         spots[i].grid

@@ -4,7 +4,8 @@
 #include "../scenes/Room.h"
 #include "../../Bat.h"
 
-class KitchenRoom : public Room {
+class KitchenRoom : public Room
+{
 public:
     KitchenRoom(GameState& s, const Font& f);
 
@@ -14,6 +15,7 @@ protected:
 
 private:
     Bat bat;
+
     sf::FloatRect potHitbox{};
 
     float damageCooldown = 0.f;

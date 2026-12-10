@@ -201,6 +201,15 @@ void TarotPuzzle::handleEvent(const sf::Event& e, const sf::RenderWindow& w)
 
 void TarotPuzzle::update(float dt)
 {
+    // Close automatically a moment after the puzzle is solved
+    if (solved && !closed)
+    {
+        solvedTimer += dt;
+
+        if (solvedTimer >= kAutoCloseDelay)
+            closed = true;
+    }
+
     if (statusTimer > 0.f)
     {
         statusTimer -= dt;

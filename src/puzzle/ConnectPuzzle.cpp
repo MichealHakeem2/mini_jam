@@ -20,6 +20,7 @@ ConnectPuzzle::ConnectPuzzle(const sf::Font& f)
     solved = false;
     closed = false;
     pulse = 0.f;
+    solvedTimer = 0.f;
     mousePos = { 0.f, 0.f };
 
     for (int i = 0; i < 5; i++)
@@ -125,8 +126,7 @@ void ConnectPuzzle::scramble()
             if (!cells[i].fixed && cells[i].kind != Empty)
                 cells[i].rotation = static_cast<int>(rng() % 4);
         }
-    }
-    while (checkSolved());
+    } while (checkSolved());
 }
 
 unsigned ConnectPuzzle::basePorts(Kind k) const
@@ -456,6 +456,15 @@ void ConnectPuzzle::handleEvent(const sf::Event& e, const sf::RenderWindow& w)
 void ConnectPuzzle::update(float dt)
 {
     pulse += dt;
+
+    // Close automatically a moment after the puzzle is solved
+    if (solved && !closed)
+    {
+        solvedTimer += dt;
+
+        if (solvedTimer >= kAutoCloseDelay)
+            closed = true;
+    }
 }
 
 void ConnectPuzzle::drawTile(sf::RenderWindow& w, int col, int row)
@@ -632,7 +641,7 @@ void ConnectPuzzle::draw(sf::RenderWindow& w)
         done.setFillColor(sf::Color(140, 245, 150));
         w.draw(done);
 
-        sf::Text tip(font, "Close the panel when you are ready.", 17);
+        sf::Text tip(font, "Ingredient collected!", 17);
         tip.setPosition({ 690.f, 502.f });
         tip.setFillColor(sf::Color(190, 200, 195));
         w.draw(tip);

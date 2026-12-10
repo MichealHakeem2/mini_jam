@@ -26,6 +26,10 @@ private:
 
     static const int Grid = 4;
 
+    // Seconds to wait after solving before the puzzle closes itself.
+    // Set to 0.f to close instantly.
+    static constexpr float kAutoCloseDelay = 0.8f;
+
     void loadTextures();
     void setupLayout();
     void scramble();
@@ -66,4 +70,5 @@ private:
     bool solved;
     bool closed;
     float pulse;
+    float solvedTimer = 0.f;
 };

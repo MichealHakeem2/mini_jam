@@ -1,4 +1,3 @@
-
 #include "SlidingPuzzle.h"
 #include <random>
 #include <string>
@@ -45,6 +44,8 @@ void SlidingPuzzle::shuffle()
 
     int empty = n * n - 1;
 
+    // NOTE: only 5 random moves = a very easy puzzle.
+    // Increase this number (e.g. 60) to make it harder.
     for (int step = 0; step < 5; step++)
     {
         int row = empty / n;
@@ -123,6 +124,18 @@ void SlidingPuzzle::handleEvent(const sf::Event& e, const sf::RenderWindow& w)
 
             solved = checkSolved();
         }
+    }
+}
+
+void SlidingPuzzle::update(float dt)
+{
+    // Close automatically a moment after the puzzle is solved
+    if (solved && !closed)
+    {
+        solvedTimer += dt;
+
+        if (solvedTimer >= kAutoCloseDelay)
+            closed = true;
     }
 }
 
