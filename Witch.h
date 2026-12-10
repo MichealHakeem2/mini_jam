@@ -18,9 +18,15 @@ public:
     // startsAsleep = false means the Witch starts Awake
     Witch(
         sf::Vector2f startPos,
+        float leftX = 480.f,
+        float rightX = 1180.f,
         bool startsAsleep = false
     )
     {
+        m_startPos = startPos;
+        m_leftX = leftX;
+        m_rightX = rightX;
+
         m_body.setSize({ 50.f, 60.f });
         m_body.setOrigin({ 25.f, 30.f });
         m_body.setPosition(startPos);
@@ -35,11 +41,14 @@ public:
 
         m_stateTimer = 0.f;
 
-        m_awakeDuration = 10.f;
-        m_asleepDuration = 30.f;
+        m_awakeDuration = 20.f;
+        m_asleepDuration = 4.f;
 
-        m_cone.range = 350.f;
-        m_cone.fovDeg = 70.f;
+        m_speed = 150.f;
+        m_direction = -1.f;
+
+        m_cone.range = 420.f;
+        m_cone.fovDeg = 85.f;
 
         m_facingDeg = 180.f;
 
@@ -48,6 +57,10 @@ public:
 
     void reset()
     {
+        m_body.setPosition(m_startPos);
+        m_direction = -1.f;
+        m_facingDeg = 180.f;
+
         m_alert.reset();
 
         m_stateTimer = 0.f;
@@ -74,6 +87,21 @@ public:
 
         if (m_state == State::Awake)
         {
+            // Patrol left and right while awake
+            float newX = m_body.getPosition().x + m_direction * m_speed * dt;
+            if (newX >= m_rightX)
+            {
+                newX = m_rightX;
+                m_direction = -1.f;
+            }
+            else if (newX <= m_leftX)
+            {
+                newX = m_leftX;
+                m_direction = 1.f;
+            }
+            m_body.setPosition({ newX, m_startPos.y });
+            m_facingDeg = (m_direction > 0.f) ? 0.f : 180.f;
+
             if (m_stateTimer >= m_awakeDuration)
             {
                 m_state = State::Asleep;
@@ -272,8 +300,14 @@ private:
 
     float m_stateTimer = 0.f;
 
-    float m_awakeDuration = 10.f;
-    float m_asleepDuration = 30.f;
+    float m_awakeDuration = 18.f;
+    float m_asleepDuration = 8.f;
+
+    sf::Vector2f m_startPos{ 0.f, 0.f };
+    float m_leftX = 480.f;
+    float m_rightX = 1180.f;
+    float m_speed = 115.f;
+    float m_direction = -1.f;
 
     float m_facingDeg = 180.f;
 };

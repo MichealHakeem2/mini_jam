@@ -1,4 +1,5 @@
 #pragma once
+#include <array>
 #include "../scenes/Room.h"
 #include "../../Witch.h"
 
@@ -20,4 +21,13 @@ private:
     bool ritualWaiting = false;
     bool ritualPending = false;
     float ritualTimer = 0.f;
+
+    // Ingredients added to the cauldron one by one
+    std::array<bool, 4> placed{};
+    bool brewing = false;
+    float brewTimer = 0.f;
+    const float brewTime = 3.f;   // seconds per ingredient
+
+    int placedCount() const;
+    int nextIngredient() const;
 };

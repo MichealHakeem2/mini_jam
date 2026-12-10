@@ -135,10 +135,8 @@ public:
                 45.f * m_alert.progress(),
                 6.f
                 });
-
             progress.setPosition(background.getPosition());
             progress.setFillColor(sf::Color::Red);
-
             window.draw(background);
             window.draw(progress);
         }
