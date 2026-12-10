@@ -1,26 +1,39 @@
 #include "PotionRoom.h"
 #include "../puzzle/TarotPuzzle.h"
 
-// Left box is at x = 340 with width 75 -> its right edge is 415.
-// Witch is 50 wide (origin at center), so she stops at 415 + 25 = 440.
 PotionRoom::PotionRoom(GameState& s, const sf::Font& f)
     : Room(s, f, "Potion room", sf::Color(65, 35, 90),
         sf::Color(95, 60, 125)),
     witch({ 960.f, 560.f }, 440.f, 1180.f, false)
 {
+    setBackground("assets/backgrounds-scenes/potion room bg empty.png");
+
+    addPropFit("assets/props/potion room/stairs.png", 30.f, 70.f, 240.f, 530.f);
+    addPropFit("assets/props/potion room/barrel.png", 290.f, 355.f, 250.f, 245.f);
+    addPropFit("assets/props/potion room/shef.png", 560.f, 160.f, 280.f, 55.f);
+    addPropFit("assets/props/potion room/vent potion room.png", 710.f, 160.f, 245.f, 280.f);
+    addPropFit("assets/props/potion room/ladel holder.png", 1040.f, 110.f, 220.f, 420.f);
+
+    addPropFit("assets/props/potion room/cauldron no fire.png", 520.f, 360.f, 200.f, 240.f);
+
+    addAnimatedProp({
+        "assets/props/potion room/fire/1.png",
+        "assets/props/potion room/fire/2.png",
+        "assets/props/potion room/fire/3.png",
+        "assets/props/potion room/fire/4.png"
+    }, 570.f, 385.f, 100.f, 42.f, 10.f);
+
     addDoor(18.f, 415.f, 75.f, 185.f, SceneId::Kitchen, "Kitchen");
 
     addBox(340.f, 525.f, 75.f, 75.f);
     addBox(760.f, 525.f, 75.f, 75.f);
 
-    cauldron.setSize({ 120.f, 100.f });
-    cauldron.setPosition({ 560.f, 500.f });
-    cauldron.setFillColor(sf::Color(50, 130, 90));
-    cauldron.setOutlineThickness(2.f);
-    cauldron.setOutlineColor(sf::Color(170, 235, 195));
+    cauldron.setSize({ 200.f, 240.f });
+    cauldron.setPosition({ 520.f, 360.f });
+    cauldron.setFillColor(sf::Color(50, 130, 90, 0));
+    cauldron.setOutlineThickness(0.f);
 }
 
-// How many ingredients are already in the cauldron
 int PotionRoom::placedCount() const {
     int count = 0;
     for (bool b : placed) {
@@ -29,9 +42,8 @@ int PotionRoom::placedCount() const {
     return count;
 }
 
-// Index of the next collected ingredient that hasn't been added yet, or -1
 int PotionRoom::nextIngredient() const {
-    for (int i = 0; i < 4; ++i) {
+    for (int i = 0; i < 7; ++i) {
         if (state.ingredients[i] && !placed[i]) return i;
     }
     return -1;
@@ -40,11 +52,9 @@ int PotionRoom::nextIngredient() const {
 bool PotionRoom::onInteract() {
     if (!near(cauldron)) return false;
 
-    // Wait for the current ingredient to finish brewing
     if (brewing) return true;
 
-    // All 4 brewed -> start the ritual puzzle
-    if (placedCount() == 4) {
+    if (placedCount() == 7) {
         puzzle = std::make_unique<TarotPuzzle>(font);
         activeSpot = -1;
         activeDoor = -1;
@@ -52,7 +62,6 @@ bool PotionRoom::onInteract() {
         return true;
     }
 
-    // Add the next ingredient and start its timer
     int next = nextIngredient();
     if (next != -1) {
         placed[next] = true;
@@ -72,15 +81,15 @@ std::string PotionRoom::prompt() const {
         int count = placedCount();
 
         if (brewing)
-            return "Brewing... (" + std::to_string(count) + "/4)";
+            return "Brewing... (" + std::to_string(count) + "/7)";
 
-        if (count == 4)
+        if (count == 7)
             return "Press E to cast the witch's prophecy";
 
         if (nextIngredient() != -1)
-            return "Press E to add an ingredient (" + std::to_string(count) + "/4)";
+            return "Press E to add an ingredient (" + std::to_string(count) + "/7)";
 
-        return "Find more ingredients (" + std::to_string(count) + "/4 added)";
+        return "Find more ingredients (" + std::to_string(count) + "/7 added)";
     }
     return Room::prompt();
 }
@@ -109,7 +118,6 @@ void PotionRoom::updateWorld(float dt) {
 
     if (frozen) return;
 
-    // Brewing timer for the current ingredient
     if (brewing) {
         brewTimer -= dt;
         if (brewTimer <= 0.f) {
@@ -130,13 +138,11 @@ void PotionRoom::drawWorld(sf::RenderWindow& w) {
     sf::Vector2f cp = cauldron.getPosition();
     sf::Vector2f cs = cauldron.getSize();
 
-    // Ingredient count above the cauldron
-    sf::Text countText(font, std::to_string(placedCount()) + "/4", 20);
+    sf::Text countText(font, std::to_string(placedCount()) + "/7", 20);
     countText.setFillColor(sf::Color(170, 235, 195));
     countText.setPosition({ cp.x + cs.x / 2.f - 15.f, cp.y - 50.f });
     w.draw(countText);
 
-    // Brewing timer bar above the cauldron
     if (brewing) {
         sf::RectangleShape bg({ cs.x, 8.f });
         bg.setPosition({ cp.x, cp.y - 20.f });

@@ -15,7 +15,6 @@ public:
         Asleep
     };
 
-    // startsAsleep = false means the Witch starts Awake
     Witch(
         sf::Vector2f startPos,
         float leftX = 480.f,
@@ -79,15 +78,10 @@ public:
         const std::vector<sf::FloatRect>& solids
     )
     {
-        // =================================
-        // AWAKE / ASLEEP CYCLE
-        // =================================
-
         m_stateTimer += dt;
 
         if (m_state == State::Awake)
         {
-            // Patrol left and right while awake
             float newX = m_body.getPosition().x + m_direction * m_speed * dt;
             if (newX >= m_rightX)
             {
@@ -125,17 +119,12 @@ public:
             }
         }
 
-        // =================================
-        // VISION DETECTION
-        // =================================
-
         syncCone();
 
         bool seeing = false;
 
         if (m_state == State::Awake)
         {
-            // Crouching (stealth) protects the player from the Witch
             seeing = !playerCrouching && m_cone.canSee(
                 playerBounds,
                 solids
@@ -150,7 +139,6 @@ public:
         const std::vector<sf::FloatRect>& solids
     )
     {
-        // Draw vision cone only when awake
         if (m_state == State::Awake)
         {
             sf::Color coneColor =
@@ -170,7 +158,6 @@ public:
     {
         sf::Vector2f pos = m_body.getPosition();
 
-        // Alert bar
         if (m_alert.active())
         {
             sf::RectangleShape background({ 55.f, 7.f });
@@ -197,7 +184,6 @@ public:
             window.draw(progress);
         }
 
-        // Awake / asleep timer
         float remaining = secondsLeft();
 
         float total =
@@ -237,7 +223,6 @@ public:
 
     bool caughtPlayer() const
     {
-        // Witch catches the player after 2 seconds
         return m_alert.triggered;
     }
 

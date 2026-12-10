@@ -1,6 +1,6 @@
 
 #pragma once
-
+#include <optional>
 #include "../scenes/Room.h"
 #include "../ui/Button.h"
 #include "../../Parrot.h"
@@ -22,6 +22,7 @@ protected:
 
 private:
     RectangleShape book;
+    std::optional<Sprite> bookSprite;
     bool bookOpen = false;
 
     Button closeButton;

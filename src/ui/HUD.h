@@ -2,6 +2,7 @@
 #include <SFML/Graphics.hpp>
 #include <string>
 #include "../core/GameState.h"
+#include "../core/AssetManager.h"
 
 class HUD {
 public:
@@ -14,19 +15,36 @@ public:
         bool isStealth = false,
         const std::string& extraInfo = "")
     {
-        for (int i = 0; i < 4; i++) {
-            sf::RectangleShape slot({ 50.f, 50.f });
-            slot.setPosition({ 900.f + i * 60.f, 16.f });
+        for (int i = 0; i < 7; i++) {
+            sf::RectangleShape slot({ 42.f, 42.f });
+            slot.setPosition({ 945.f + i * 46.f, 8.f });
             slot.setFillColor(s.ingredients[i] ? sf::Color::Yellow : sf::Color(40, 40, 40));
             slot.setOutlineThickness(2.f);
             slot.setOutlineColor(sf::Color::White);
             w.draw(slot);
         }
-        for (int i = 0; i < s.hearts; i++) {
-            sf::RectangleShape heart({ 24.f, 24.f });
-            heart.setPosition({ 900.f + i * 34.f, 80.f });
-            heart.setFillColor(sf::Color::Red);
-            w.draw(heart);
+        if (const sf::Texture* barTex = AssetManager::get("assets/ui/in game/health bar.png")) {
+            sf::Sprite bar(*barTex);
+            bar.setPosition({ 880.f, 55.f });
+            bar.setScale({ 300.f / 432.f, 90.f / 131.f });
+            w.draw(bar);
+        }
+
+        if (const sf::Texture* heartTex = AssetManager::get("assets/ui/in game/healthhbarheart.png")) {
+            for (int i = 0; i < s.hearts; i++) {
+                sf::Sprite heart(*heartTex);
+                heart.setPosition({ 895.f + i * 38.f, 68.f });
+                heart.setScale({ 30.f / 44.f, 27.f / 39.f });
+                w.draw(heart);
+            }
+        }
+        else {
+            for (int i = 0; i < s.hearts; i++) {
+                sf::RectangleShape heart({ 24.f, 24.f });
+                heart.setPosition({ 900.f + i * 34.f, 80.f });
+                heart.setFillColor(sf::Color::Red);
+                w.draw(heart);
+            }
         }
 
         sf::RectangleShape stealthBox({ 145.f, 30.f });
@@ -50,7 +68,7 @@ public:
 
         if (s.bookOpened) {
             std::string list = "Recipe: ";
-            for (int i = 0; i < 4; i++) {
+            for (int i = 0; i < 7; i++) {
                 if (i > 0) list += " | ";
                 list += s.ingredients[i] ? "[x] " : "[ ] ";
                 list += ingredientNames[i];

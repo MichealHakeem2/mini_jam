@@ -22,11 +22,10 @@ private:
     bool ritualPending = false;
     float ritualTimer = 0.f;
 
-    // Ingredients added to the cauldron one by one
-    std::array<bool, 4> placed{};
+    std::array<bool, 7> placed{};
     bool brewing = false;
     float brewTimer = 0.f;
-    const float brewTime = 3.f;   // seconds per ingredient
+    const float brewTime = 3.f;
 
     int placedCount() const;
     int nextIngredient() const;

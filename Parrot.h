@@ -52,21 +52,10 @@ public:
         const std::vector<sf::FloatRect>& solids
     )
     {
-        // =================================
-        // VISION CHECK
-        // =================================
-
         syncCone();
 
-        // Crouching (stealth) hides the player from the Parrot's vision cone
         bool seeing = !playerCrouching && m_cone.canSee(playerBounds, solids);
 
-        // =================================
-        // PATROL MOVEMENT
-        // =================================
-
-        // Move only while the alert is counting.
-        // Once the 2 seconds finish, movement resumes.
         if (!m_alert.active() && !m_alert.triggered)
         {
             float newX =
@@ -90,10 +79,8 @@ public:
                 });
         }
 
-        // Update cone after movement
         syncCone();
 
-        // Recheck visibility from the new position
         seeing = !playerCrouching && m_cone.canSee(playerBounds, solids);
 
         m_alert.update(dt, seeing);
@@ -115,7 +102,6 @@ public:
 
         window.draw(m_body);
 
-        // Alert bar
         if (m_alert.active())
         {
             sf::Vector2f pos = m_body.getPosition();
@@ -146,9 +132,6 @@ public:
     {
         if (m_alert.triggered)
         {
-            // Start a fresh alert cycle immediately.
-            // The next update can start counting again
-            // if the player is still visible.
             m_alert.reset();
 
             return true;

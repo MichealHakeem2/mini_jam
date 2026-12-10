@@ -1,7 +1,7 @@
 #pragma once
+#include <optional>
 #include "Scene.h"
 #include "../core/GameState.h"
-#include "../ui/Button.h"
 
 class GameOverScene : public Scene {
 public:
@@ -11,7 +11,17 @@ public:
     void draw(RenderWindow& w) override;
 
 private:
+    std::optional<Sprite> makeButton(const std::string& path,
+        sf::Vector2f center, float targetHeight);
+
     GameState& state;
     Text text;
-    Button retry;
+
+    std::optional<Sprite> bg;
+
+    std::optional<Sprite> continueNormal, continueHover;
+    std::optional<Sprite> menuNormal, menuHover;
+
+    FloatRect continueBounds, menuBounds;
+    Vector2f mousePos{ 0.f, 0.f };
 };

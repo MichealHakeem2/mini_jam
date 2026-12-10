@@ -2,9 +2,11 @@
 #pragma once
 
 #include <SFML/Graphics.hpp>
+#include <optional>
 #include <vector>
 #include <cmath>
 #include "VisionCone.h"
+#include "src/core/AssetManager.h"
 
 class Bat
 {
@@ -18,9 +20,16 @@ public:
         m_body.setPosition(startPos);
         m_body.setFillColor(sf::Color(140, 70, 200));
 
-        // Small and narrow vision
         m_cone.range = 160.f;
         m_cone.fovDeg = 55.f;
+
+        if (const sf::Texture* t = AssetManager::get("assets/enemies/bat awake.png")) {
+            sf::Vector2u sz = t->getSize();
+            float s = 42.f / static_cast<float>(sz.y);
+            m_sprite.emplace(*t);
+            m_sprite->setScale({ s, s });
+            m_sprite->setOrigin({ sz.x * 0.5f, sz.y * 0.5f });
+        }
 
         reset();
     }
@@ -40,14 +49,12 @@ public:
         bool playerCrouching,
         const std::vector<sf::FloatRect>& solids)
     {
-        // Up and down flight pattern
         m_time += dt;
         float yOffset = std::sin(m_time * m_verticalSpeed) * m_verticalAmplitude;
         m_body.setPosition({ m_startPos.x, m_startPos.y + yOffset });
 
         syncCone();
 
-        // Crouching (stealth) hides the player from the Bat's vision cone
         bool seeing = !playerCrouching && m_cone.canSee(playerBounds, solids);
 
         m_alert.update(dt, seeing);
@@ -64,9 +71,14 @@ public:
 
         window.draw(m_cone.buildMesh(solids, coneColor));
 
-        window.draw(m_body);
+        if (m_sprite) {
+            m_sprite->setPosition(m_body.getPosition());
+            window.draw(*m_sprite);
+        }
+        else {
+            window.draw(m_body);
+        }
 
-        // Alert progress bar
         if (m_alert.active())
         {
             sf::Vector2f p = m_body.getPosition();
@@ -120,11 +132,11 @@ private:
     {
         m_cone.origin = m_body.getPosition();
 
-        // Bat looks downward
         m_cone.facingDeg = 90.f;
     }
 
     sf::RectangleShape m_body;
+    std::optional<sf::Sprite> m_sprite;
 
     vis::VisionCone m_cone;
     vis::AlertTimer m_alert;

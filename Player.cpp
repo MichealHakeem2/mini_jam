@@ -51,7 +51,6 @@ void Player::update(
         sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D) ||
         sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right);
 
-    // Crouch / Stealth
     {
         bool wantCrouch =
             sf::Keyboard::isKeyPressed(sf::Keyboard::Key::LShift) ||
@@ -93,7 +92,6 @@ void Player::update(
         }
     }
 
-    // Horizontal movement
     velocity.x = 0.0f;
 
     float activeSpeed = crouching ? crouchSpeed : walkSpeed;
@@ -106,7 +104,6 @@ void Player::update(
 
     shape.move({ velocity.x * deltaTime, 0.0f });
 
-    // Room boundaries
     if (shape.getPosition().x < 0.0f)
         shape.setPosition({ 0.0f, shape.getPosition().y });
 
@@ -116,7 +113,6 @@ void Player::update(
             shape.getPosition().y
             });
 
-    // Horizontal collision
     for (const auto& solid : solids)
     {
         if (getBounds().findIntersection(solid).has_value())
@@ -138,7 +134,6 @@ void Player::update(
         }
     }
 
-    // Vertical movement
     {
         const bool jumpPressed =
             sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Space) ||
@@ -162,7 +157,6 @@ void Player::update(
 
         isGrounded = false;
 
-        // Solid collisions
         for (const auto& solid : solids)
         {
             if (getBounds().findIntersection(solid).has_value())
@@ -190,7 +184,6 @@ void Player::update(
             }
         }
 
-        // One-way platform collisions
         if (velocity.y >= 0.0f)
         {
             sf::FloatRect bounds = getBounds();
@@ -222,7 +215,6 @@ void Player::update(
         }
     }
 
-    // Visual state
     if (crouching)
         shape.setFillColor(sf::Color(45, 95, 140));
     else

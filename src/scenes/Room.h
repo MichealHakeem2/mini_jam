@@ -12,6 +12,8 @@
 #include <SFML/Graphics.hpp>
 
 #include "Scene.h"
+#include "../core/AssetManager.h"
+#include "../core/AnimatedSprite.h"
 #include "../core/GameState.h"
 #include "../ui/HUD.h"
 #include "../puzzle/SlidingPuzzle.h"
@@ -111,6 +113,12 @@ public:
 
     void update(float dt) override {
 
+        if (bgAnim)
+            bgAnim->update(dt);
+
+        for (auto& a : decorAnim)
+            a.update(dt);
+
         if (!frozen)
             updatePushables(dt);
 
@@ -188,11 +196,20 @@ public:
         if (bg)
             w.draw(*bg);
 
+        if (bgAnim)
+            bgAnim->draw(w);
+
         w.draw(floor);
         w.draw(floorEdge);
 
         for (const auto& p : platformShapes)
             w.draw(p);
+
+        for (const auto& d : decor)
+            w.draw(d);
+
+        for (auto& a : decorAnim)
+            a.draw(w);
 
         for (const auto& b : boxShapes)
             w.draw(b);
@@ -324,6 +341,51 @@ protected:
             (1280.f - width * scale) / 2.f,
             (720.f - height * scale) / 2.f
             });
+    }
+
+    void setAnimatedBackground(std::vector<std::string> frames) {
+        bgAnim = std::make_unique<AnimatedSprite>(std::move(frames), 6.f);
+        if (bgAnim->valid())
+            bgAnim->fit(0.f, 0.f, 1280.f, 720.f);
+        else
+            bgAnim.reset();
+    }
+
+    void addProp(const std::string& path, float x, float y, float scale = 1.f) {
+        const sf::Texture* t = AssetManager::get(path);
+        if (!t) return;
+
+        sf::Sprite s(*t);
+        s.setPosition({ x, y });
+        s.setScale({ scale, scale });
+        decor.push_back(s);
+    }
+
+    void addPropFit(const std::string& path, float x, float y, float w, float h) {
+        const sf::Texture* t = AssetManager::get(path);
+        if (!t) return;
+
+        sf::Vector2u size = t->getSize();
+        if (size.x == 0 || size.y == 0) return;
+
+        float s = std::min(w / static_cast<float>(size.x),
+            h / static_cast<float>(size.y));
+
+        sf::Sprite sp(*t);
+        sp.setScale({ s, s });
+        sp.setPosition({
+            x + (w - size.x * s) * 0.5f,
+            y + (h - size.y * s) * 0.5f
+        });
+        decor.push_back(sp);
+    }
+
+    void addAnimatedProp(std::vector<std::string> frames,
+        float x, float y, float w, float h, float fps = 8.f) {
+        AnimatedSprite a(std::move(frames), fps);
+        if (!a.valid()) return;
+        a.fit(x, y, w, h);
+        decorAnim.push_back(std::move(a));
     }
 
     void addBox(float x, float y, float width, float height,
@@ -677,6 +739,10 @@ protected:
 
     sf::Texture bgTex;
     std::unique_ptr<sf::Sprite> bg;
+    std::unique_ptr<AnimatedSprite> bgAnim;
+
+    std::vector<sf::Sprite> decor;
+    std::vector<AnimatedSprite> decorAnim;
 
     // Ingredient textures must stay alive while sprites use them
     std::array<sf::Texture, 7> ingredientTextures;

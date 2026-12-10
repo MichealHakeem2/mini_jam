@@ -6,7 +6,22 @@ KitchenRoom::KitchenRoom(GameState& s, const sf::Font& f)
         sf::Color(120, 130, 145)),
     bat({ 680.f, 380.f }, 80.f)
 {
-    setBackground("assets/backgrounds-scenes/kitchen.png");
+    setBackground("assets/backgrounds-scenes/kitchen bg empty.png");
+
+    addPropFit("assets/props/kitchen/shelf.png", 330.f, 150.f, 300.f, 60.f);
+    addPropFit("assets/props/kitchen/vent.png", 920.f, 80.f, 320.f, 270.f);
+    addPropFit("assets/props/kitchen/mouse door in kitchen.png", 1040.f, 320.f, 120.f, 260.f);
+
+    addPropFit("assets/props/kitchen/pot.png", 680.f, 505.f, 220.f, 95.f);
+    addPropFit("assets/props/kitchen/match box.png", 230.f, 555.f, 100.f, 40.f);
+    addPropFit("assets/props/kitchen/drawer knob.png", 528.f, 540.f, 100.f, 30.f);
+
+    addAnimatedProp({
+        "assets/props/kitchen/fire/1.png",
+        "assets/props/kitchen/fire/2.png",
+        "assets/props/kitchen/fire/3.png",
+        "assets/props/kitchen/fire/4.png"
+    }, 745.f, 540.f, 150.f, 58.f, 10.f);
 
     addDoor(18.f, 415.f, 75.f, 185.f,
         SceneId::LivingRoom, "Living Room");

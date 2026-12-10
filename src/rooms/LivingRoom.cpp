@@ -1,5 +1,6 @@
 
 #include "LivingRoom.h"
+#include "../core/AssetManager.h"
 
 LivingRoom::LivingRoom(GameState& s, const sf::Font& f)
     : Room(s, f, "Living room", sf::Color(195, 175, 155),
@@ -21,9 +22,15 @@ LivingRoom::LivingRoom(GameState& s, const sf::Font& f)
 
     book.setSize({ 64.f, 50.f });
     book.setPosition({ 560.f, 385.f });
-    book.setFillColor(sf::Color(160, 40, 40));
-    book.setOutlineThickness(2.f);
-    book.setOutlineColor(sf::Color(240, 210, 120));
+    book.setFillColor(sf::Color(160, 40, 40, 0));
+    if (const sf::Texture* t = AssetManager::get("assets/props/interactables/book.png")) {
+        sf::Vector2u sz = t->getSize();
+        float s = 100.f / static_cast<float>(sz.y);
+        bookSprite.emplace(*t);
+        bookSprite->setScale({ s, s });
+        sf::Vector2f c = book.getPosition() + book.getSize() / 2.f;
+        bookSprite->setPosition({ c.x - sz.x * s * 0.5f, c.y - 100.f * 0.5f });
+    }
 
     // Ingredient 0: Aloe Vera - Sliding Puzzle
     addSpot(720.f, 395.f, 55.f, 55.f, 0, 3);
@@ -117,6 +124,9 @@ void LivingRoom::drawWorld(sf::RenderWindow& w)
 {
     w.draw(book);
 
+    if (bookSprite)
+        w.draw(*bookSprite);
+
     parrot.draw(w, solids);
     spider.draw(w);
 }
@@ -140,6 +150,13 @@ void LivingRoom::draw(sf::RenderWindow& w)
     head.setPosition({ 370.f, 100.f });
     w.draw(head);
 
+    if (const sf::Texture* icon = AssetManager::get("assets/ui/in game/book ui1.png")) {
+        sf::Sprite bookIcon(*icon);
+        bookIcon.setScale({ 0.5f, 0.5f });
+        bookIcon.setPosition({ 855.f, 102.f });
+        w.draw(bookIcon);
+    }
+
     for (int i = 0; i < 7; i++)
     {
         std::string line =
@@ -155,4 +172,11 @@ void LivingRoom::draw(sf::RenderWindow& w)
     }
 
     closeButton.draw(w);
+
+    if (const sf::Texture* x = AssetManager::get("assets/ui/in game/button X.png")) {
+        sf::Sprite xIcon(*x);
+        xIcon.setScale({ 0.3f, 0.3f });
+        xIcon.setPosition({ 866.f, 146.f });
+        w.draw(xIcon);
+    }
 }

@@ -7,6 +7,15 @@ OutsideRoom::OutsideRoom(GameState& s, const sf::Font& f)
 {
     setBackground("assets/backgrounds-scenes/OUTDOOR-BACKGROUND.png");
 
+    setAnimatedBackground({
+        "assets/backgrounds-scenes/outdoor animation/01-outdoor-scene-frame1.png",
+        "assets/backgrounds-scenes/outdoor animation/01-outdoor-scene-frame2.png",
+        "assets/backgrounds-scenes/outdoor animation/01-outdoor-scene-frame3.png",
+        "assets/backgrounds-scenes/outdoor animation/01-outdoor-scene-frame4.png",
+        "assets/backgrounds-scenes/outdoor animation/01-outdoor-scene-frame5.png",
+        "assets/backgrounds-scenes/outdoor animation/01-outdoor-scene-frame6.png"
+    });
+
     addDoor(
         1090.f,
         430.f,

@@ -107,6 +107,9 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="src\core\AnimatedSprite.h">
+      <Filter>src\core</Filter>
+    </ClInclude>
     <ClInclude Include="src\core\AssetManager.h">
       <Filter>src\core</Filter>
     </ClInclude>
