@@ -1,5 +1,7 @@
 #pragma once
 #include <array>
+#include <memory>
+#include <SFML/Audio.hpp>
 #include "../scenes/Room.h"
 #include "../../Witch.h"
 
@@ -18,6 +20,10 @@ protected:
 private:
     RectangleShape cauldron;
     Witch witch;
+
+    sf::SoundBuffer witchSoundBuffer;
+    std::unique_ptr<sf::Sound> witchSound;
+    bool witchWasAlert = false;
     bool ritualWaiting = false;
     bool ritualPending = false;
     float ritualTimer = 0.f;

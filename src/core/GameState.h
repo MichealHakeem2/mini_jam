@@ -35,6 +35,7 @@ struct GameState {
     };
 
     int hearts = 3;
+    bool soundOn = true;
 
     SceneId current = SceneId::Start;
     SceneId lastRoom = SceneId::Outside;

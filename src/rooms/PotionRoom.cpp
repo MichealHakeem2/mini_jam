@@ -32,6 +32,9 @@ PotionRoom::PotionRoom(GameState& s, const sf::Font& f)
     cauldron.setPosition({ 520.f, 360.f });
     cauldron.setFillColor(sf::Color(50, 130, 90, 0));
     cauldron.setOutlineThickness(0.f);
+
+    witchSoundBuffer.loadFromFile("assets/audio/witch attack.mp3");
+    witchSound = std::make_unique<sf::Sound>(witchSoundBuffer);
 }
 
 int PotionRoom::placedCount() const {
@@ -127,6 +130,12 @@ void PotionRoom::updateWorld(float dt) {
     }
 
     witch.update(dt, player.getBounds(), player.isStealth(), solids);
+
+    bool alert = witch.isAlertActive();
+    if (alert && !witchWasAlert && state.soundOn && witchSound)
+        witchSound->play();
+    witchWasAlert = alert;
+
     if (witch.caughtPlayer()) {
         state.goTo(SceneId::GameOver);
     }

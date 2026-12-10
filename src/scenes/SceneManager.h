@@ -1,7 +1,10 @@
 #pragma once
 #include <memory>
+#include <unordered_map>
+#include <SFML/Audio.hpp>
 #include "Scene.h"
 #include "../core/GameState.h"
+#include "../ui/Button.h"
 
 class SceneManager {
 public:
@@ -13,7 +16,19 @@ public:
 
 private:
     void change(SceneId id);
+    void playMusicFor(SceneId id);
+    void applySound();
+
     GameState& state;
     const Font& font;
-    unique_ptr<Scene> current;
+
+    Scene* current = nullptr;
+    std::unordered_map<SceneId, std::unique_ptr<Scene>> scenes;
+
+    sf::Music music;
+    bool paused = false;
+
+    Button continueBtn;
+    Button settingsBtn;
+    Button quitBtn;
 };
