@@ -1,12 +1,13 @@
 #include "PotionRoom.h"
+#include "../puzzle/TarotPuzzle.h"
 
 PotionRoom::PotionRoom(GameState& s, const sf::Font& f)
-    : Room(s, f, "Potion room", sf::Color(65, 35, 90)),
+    : Room(s, f, "Potion room", sf::Color(65, 35, 90),
+        sf::Color(95, 60, 125)),
     witch({ 960.f, 560.f }, false)
 {
     addDoor(18.f, 415.f, 75.f, 185.f, SceneId::Kitchen, "Kitchen");
 
-    // Hiding crates between entrance, cauldron, and witch
     addBox(340.f, 525.f, 75.f, 75.f);
     addBox(760.f, 525.f, 75.f, 75.f);
 
@@ -19,13 +20,24 @@ PotionRoom::PotionRoom(GameState& s, const sf::Font& f)
 
 bool PotionRoom::onInteract() {
     if (!near(cauldron)) return false;
-    if (state.hasAll()) state.goTo(SceneId::Success);
+
+    if (state.hasAll()) {
+        puzzle = std::make_unique<TarotPuzzle>(font);
+        activeSpot = -1;
+        activeDoor = -1;
+        frozen = true;
+    }
+
     return true;
+}
+
+void PotionRoom::onPuzzleSolved() {
+    ritualWaiting = true;
 }
 
 std::string PotionRoom::prompt() const {
     if (near(cauldron)) {
-        if (state.hasAll()) return "Press E to brew the potion";
+        if (state.hasAll()) return "Press E to cast the witch's prophecy";
         int count = 0;
         for (bool b : state.ingredients) {
             if (b) count++;
@@ -43,6 +55,22 @@ std::string PotionRoom::extraHudInfo() const {
 }
 
 void PotionRoom::updateWorld(float dt) {
+    if (ritualWaiting) {
+        if (puzzle) return;
+
+        ritualWaiting = false;
+        ritualPending = true;
+        ritualTimer = 2.0f;
+    }
+
+    if (ritualPending) {
+        ritualTimer -= dt;
+        if (ritualTimer <= 0.f) state.goTo(SceneId::Success);
+        return;
+    }
+
+    if (frozen) return;
+
     witch.update(dt, player.getBounds(), player.isStealth(), solids);
     if (witch.caughtPlayer()) {
         state.goTo(SceneId::GameOver);

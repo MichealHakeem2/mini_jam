@@ -5,6 +5,9 @@ inline const char* const ingredientNames[4] = { "Moon Flower", "Frog Eye", "Bat 
 struct GameState {
     bool bookOpened = false;
     bool ingredients[4] = { false, false, false, false };
+
+    bool ingredientPuzzlesSolved[4] = { false, false, false, false };
+
     int hearts = 3;
     SceneId current = SceneId::Start;
     SceneId lastRoom = SceneId::Outside;

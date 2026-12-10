@@ -6,7 +6,6 @@ StartScene::StartScene(GameState& s, const sf::Font& f)
     title(f, "Cat Witch Game", 56),
     play(f, "PLAY", { 540.f, 400.f }, { 200.f, 65.f })
 {
-    // Center title horizontally and vertically
     sf::FloatRect bounds = title.getLocalBounds();
 
     title.setOrigin({

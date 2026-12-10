@@ -1,6 +1,8 @@
 
 #pragma once
 
+#include <algorithm>
+#include <cstdint>
 #include <memory>
 #include <string>
 #include <vector>
@@ -9,18 +11,21 @@
 #include "../core/GameState.h"
 #include "../ui/HUD.h"
 #include "../puzzle/SlidingPuzzle.h"
+#include "../puzzle/ConnectPuzzle.h"
+#include "../props/PushableBox.h"
 #include "../../Player.h"
 
 class Room : public Scene {
 public:
 
     Room(GameState& s, const sf::Font& f,
-        const std::string& name, sf::Color bgColorInput)
+        const std::string& name, sf::Color bgColorInput,
+        sf::Color groundColor = sf::Color(95, 145, 70))
         : state(s),
         font(f),
         bgColor(bgColorInput),
         title(f, name, 32),
-        hint(f, "A/D: Walk | Space: Jump | Shift/C: Stealth | W/S: Climb | E: Interact", 17),
+        hint(f, "A/D: Walk | Space: Jump | Shift/C: Stealth | Walk into crates to push | E: Interact", 17),
         hud(f),
         player({ 100.f, 500.f })
     {
@@ -29,9 +34,14 @@ public:
 
         floor.setSize({ 1280.f, 120.f });
         floor.setPosition({ 0.f, floorY });
-        floor.setFillColor(sf::Color(0, 0, 0, 120));
+        floor.setFillColor(groundColor);
+
+        floorEdge.setSize({ 1280.f, 6.f });
+        floorEdge.setPosition({ 0.f, floorY });
+        floorEdge.setFillColor(lighten(groundColor, 45));
 
         solids.push_back(floor.getGlobalBounds());
+        staticSolids.push_back(floor.getGlobalBounds());
     }
 
     void handleEvent(const sf::Event& e, sf::RenderWindow& w) override {
@@ -40,7 +50,6 @@ public:
             mousePos = w.mapPixelToCoords(m->position);
         }
 
-        // Puzzle receives events while open
         if (puzzle) {
             puzzle->handleEvent(e, w);
             return;
@@ -72,9 +81,14 @@ public:
 
     void update(float dt) override {
 
+        if (!frozen)
+            updatePushables(dt);
+
+        rebuildSolids();
+
         if (!frozen) {
 
-            player.update(dt, solids, platforms, ladders);
+            player.update(dt, solids, platforms);
 
             isOnGround = player.isOnGround();
 
@@ -94,33 +108,37 @@ public:
 
         if (puzzle) {
 
-            if (puzzle->isSolved()) {
+            puzzle->update(dt);
 
-                // Puzzle belongs to a door
+            if (!puzzleResolved && puzzle->isSolved()) {
+
+                puzzleResolved = true;
+
                 if (activeDoor >= 0) {
 
                     doors[activeDoor].puzzleSolved = true;
 
-                    SceneId target = doors[activeDoor].target;
-
-                    puzzle.reset();
-
-                    activeDoor = -1;
-                    activeSpot = -1;
-                    frozen = false;
-
-                    state.goTo(target);
-                    return;
+                    pendingDoorTarget = doors[activeDoor].target;
+                    pendingDoorTransition = true;
                 }
 
-                // Puzzle belongs to an ingredient
-                if (activeSpot >= 0) {
-                    state.ingredients[spots[activeSpot].ingredient] = true;
+                else if (activeSpot >= 0) {
+
+                    const int ing = spots[activeSpot].ingredient;
+                    state.ingredientPuzzlesSolved[ing] = true;
+
+                    spots[activeSpot].shape.setOutlineColor(
+                        sf::Color(120, 240, 140));
+                    spots[activeSpot].shape.setOutlineThickness(3.f);
+                }
+
+                else {
+
+                    onPuzzleSolved();
                 }
             }
 
-            // Player closed puzzle without solving
-            if (puzzle && puzzle->isClosed()) {
+            if (puzzle->isClosed()) {
 
                 puzzle.reset();
 
@@ -128,6 +146,18 @@ public:
                 activeDoor = -1;
 
                 frozen = false;
+
+                puzzleResolved = false;
+
+                if (pendingDoorTransition) {
+
+                    pendingDoorTransition = false;
+
+                    SceneId target = pendingDoorTarget;
+                    state.goTo(target);
+
+                    return;
+                }
             }
         }
     }
@@ -139,18 +169,18 @@ public:
         if (bg) {
             w.draw(*bg);
         }
-        else {
-            w.draw(floor);
-        }
 
-        for (const auto& l : ladderShapes)
-            w.draw(l);
+        w.draw(floor);
+        w.draw(floorEdge);
 
         for (const auto& p : platformShapes)
             w.draw(p);
 
         for (const auto& b : boxShapes)
             w.draw(b);
+
+        for (const auto& b : pushables)
+            b.draw(w);
 
         for (int i = 0; i < doors.size(); i++) {
             w.draw(doors[i].shape);
@@ -188,6 +218,14 @@ public:
     }
 
 protected:
+
+    static sf::Color lighten(sf::Color c, int amount) {
+        auto bump = [amount](std::uint8_t v) {
+            int n = static_cast<int>(v) + amount;
+            return static_cast<std::uint8_t>(n > 255 ? 255 : n);
+        };
+        return sf::Color(bump(c.r), bump(c.g), bump(c.b), c.a);
+    }
 
     struct Spot {
         sf::RectangleShape shape;
@@ -240,7 +278,8 @@ protected:
 
         boxShapes.push_back(r);
 
-        solids.push_back(sf::FloatRect(r.getPosition(), r.getSize()));
+        staticSolids.push_back(sf::FloatRect(r.getPosition(), r.getSize()));
+        rebuildSolids();
     }
 
     void addPlatform(float x, float y, float width,
@@ -259,19 +298,74 @@ protected:
         platforms.push_back(sf::FloatRect(r.getPosition(), r.getSize()));
     }
 
-    void addLadder(float x, float y, float width, float height,
-        sf::Color color = sf::Color(180, 145, 80, 175)) {
+    void addPushableBox(float x, float y, float width, float height) {
 
-        sf::RectangleShape r({ width, height });
+        pushables.push_back(PushableBox(x, y, width, height));
 
-        r.setPosition({ x, y });
-        r.setFillColor(color);
-        r.setOutlineThickness(2.f);
-        r.setOutlineColor(sf::Color(220, 190, 115));
+        rebuildSolids();
+    }
 
-        ladderShapes.push_back(r);
+    void rebuildSolids() {
 
-        ladders.push_back(sf::FloatRect(r.getPosition(), r.getSize()));
+        solids.clear();
+
+        for (int i = 0; i < static_cast<int>(staticSolids.size()); i++)
+            solids.push_back(staticSolids[i]);
+
+        for (int i = 0; i < static_cast<int>(pushables.size()); i++)
+            solids.push_back(pushables[i].getBounds());
+    }
+
+    void updatePushables(float dt) {
+
+        if (!player.isOnGround())
+            return;
+
+        float dir = 0.f;
+
+        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A) ||
+            sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left))
+            dir -= 1.f;
+
+        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D) ||
+            sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right))
+            dir += 1.f;
+
+        if (dir == 0.f)
+            return;
+
+        sf::FloatRect pb = player.getBounds();
+
+        for (int i = 0; i < static_cast<int>(pushables.size()); i++) {
+
+            sf::FloatRect bb = pushables[i].getBounds();
+
+            float overlapY =
+                std::min(pb.position.y + pb.size.y, bb.position.y + bb.size.y) -
+                std::max(pb.position.y, bb.position.y);
+
+            if (overlapY < 20.f)
+                continue;
+
+            float playerLeft = pb.position.x;
+            float playerRight = playerLeft + pb.size.x;
+            float boxLeft = bb.position.x;
+            float boxRight = boxLeft + bb.size.x;
+
+            bool touching = false;
+
+            if (dir > 0.f)
+                touching = playerRight >= boxLeft - 6.f && playerRight <= boxLeft + 12.f;
+            else
+                touching = playerLeft <= boxRight + 6.f && playerLeft >= boxRight - 12.f;
+
+            if (!touching)
+                continue;
+
+            pushables[i].moveBox(dir * 165.f * dt, staticSolids, pushables, 1280.f);
+
+            break;
+        }
     }
 
     void addDoor(float x, float y, float width, float height,
@@ -319,6 +413,11 @@ protected:
         sp.shape.setOutlineThickness(2.f);
         sp.shape.setOutlineColor(sf::Color::White);
 
+        if (state.ingredientPuzzlesSolved[ingredient]) {
+            sp.shape.setOutlineColor(sf::Color(120, 240, 140));
+            sp.shape.setOutlineThickness(3.f);
+        }
+
         sp.ingredient = ingredient;
         sp.grid = grid;
 
@@ -350,7 +449,6 @@ protected:
             if (!near(doors[i].shape))
                 continue;
 
-            // Door requires puzzle
             if (doors[i].requiresPuzzle && !doors[i].puzzleSolved) {
 
                 puzzle = std::make_unique<SlidingPuzzle>(font, 3);
@@ -363,7 +461,6 @@ protected:
                 return true;
             }
 
-            // Enter door
             state.goTo(doors[i].target);
 
             return true;
@@ -383,16 +480,24 @@ protected:
             if (!state.bookOpened)
                 return;
 
-            if (spots[i].grid == 0) {
+            if (spots[i].grid == 0 ||
+                state.ingredientPuzzlesSolved[spots[i].ingredient]) {
 
                 state.ingredients[spots[i].ingredient] = true;
             }
-            else if (player.isOnGround() && !player.isClimbing()) {
+            else if (player.isOnGround()) {
 
-                puzzle = std::make_unique<SlidingPuzzle>(
-                    font,
-                    spots[i].grid
-                );
+                if (spots[i].grid == 4) {
+
+                    puzzle = std::make_unique<ConnectPuzzle>(font);
+                }
+                else {
+
+                    puzzle = std::make_unique<SlidingPuzzle>(
+                        font,
+                        spots[i].grid
+                    );
+                }
 
                 activeSpot = i;
                 activeDoor = -1;
@@ -406,6 +511,12 @@ protected:
 
     virtual bool onInteract() {
         return false;
+    }
+
+    virtual void onPuzzleSolved() {}
+
+    bool wantsMouse() const override {
+        return puzzle != nullptr;
     }
 
     virtual void updateWorld(float) {}
@@ -442,10 +553,11 @@ protected:
             if (!state.bookOpened)
                 return "Read the book first!";
 
-            if (spots[i].grid == 0)
+            if (spots[i].grid == 0 ||
+                state.ingredientPuzzlesSolved[spots[i].ingredient])
                 return "Press E to collect ingredient";
 
-            if (!player.isOnGround() || player.isClimbing())
+            if (!player.isOnGround())
                 return "Stand on ground to open puzzle";
 
             return "Press E to open puzzle";
@@ -468,21 +580,23 @@ protected:
     std::unique_ptr<sf::Sprite> bg;
 
     sf::RectangleShape floor;
+    sf::RectangleShape floorEdge;
 
     Player player;
 
     std::vector<sf::FloatRect> solids;
+    std::vector<sf::FloatRect> staticSolids;
     std::vector<sf::FloatRect> platforms;
-    std::vector<sf::FloatRect> ladders;
 
     std::vector<sf::RectangleShape> boxShapes;
     std::vector<sf::RectangleShape> platformShapes;
-    std::vector<sf::RectangleShape> ladderShapes;
+
+    std::vector<PushableBox> pushables;
 
     std::vector<Door> doors;
     std::vector<Spot> spots;
 
-    std::unique_ptr<SlidingPuzzle> puzzle;
+    std::unique_ptr<Puzzle> puzzle;
 
     sf::Vector2f mousePos{ 0.f, 0.f };
 
@@ -491,6 +605,11 @@ protected:
 
     bool frozen = false;
     bool isOnGround = true;
+
+    bool puzzleResolved = false;
+
+    bool pendingDoorTransition = false;
+    SceneId pendingDoorTarget = SceneId::Start;
 
     const float floorY = 600.f;
 };

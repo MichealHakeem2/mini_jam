@@ -45,7 +45,6 @@ void SlidingPuzzle::shuffle()
 
     int empty = n * n - 1;
 
-    // Only 5 random moves to keep the puzzle easy
     for (int step = 0; step < 5; step++)
     {
         int row = empty / n;
@@ -72,7 +71,6 @@ void SlidingPuzzle::shuffle()
         empty = pick;
     }
 
-    // Make sure the puzzle is not already solved
     if (checkSolved())
         shuffle();
 }

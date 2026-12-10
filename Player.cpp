@@ -16,7 +16,6 @@ void Player::reset(sf::Vector2f startPosition)
     velocity = { 0.0f, 0.0f };
     isGrounded = false;
     crouching = false;
-    climbing = false;
     falling = false;
     fallStartY = startPosition.y + normalHeight;
     fallDamagePending = false;
@@ -25,26 +24,13 @@ void Player::reset(sf::Vector2f startPosition)
 void Player::update(
     float deltaTime,
     const std::vector<sf::FloatRect>& solids,
-    const std::vector<sf::FloatRect>& platforms,
-    const std::vector<sf::FloatRect>& ladders)
+    const std::vector<sf::FloatRect>& platforms)
 {
     auto overlapsAny = [](const sf::FloatRect& rect, const std::vector<sf::FloatRect>& list) -> bool {
         for (const auto& item : list)
         {
             if (rect.findIntersection(item).has_value())
                 return true;
-        }
-        return false;
-    };
-
-    auto findFirstOverlap = [](const sf::FloatRect& rect, const std::vector<sf::FloatRect>& list, sf::FloatRect& out) -> bool {
-        for (const auto& item : list)
-        {
-            if (rect.findIntersection(item).has_value())
-            {
-                out = item;
-                return true;
-            }
         }
         return false;
     };
@@ -62,38 +48,13 @@ void Player::update(
         sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D) ||
         sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right);
 
-    sf::FloatRect activeLadder;
-    const bool onLadderArea = findFirstOverlap(getBounds(), ladders, activeLadder);
-
-    // Enter climbing when touching a ladder and pressing Up (or Down while airborne)
-    if (!climbing && onLadderArea && (upHeld || (downHeld && !isGrounded)))
-    {
-        climbing = true;
-        crouching = false;
-        velocity = { 0.0f, 0.0f };
-        falling = false;
-
-        if (shape.getSize().y != normalHeight)
-        {
-            float bottom = shape.getPosition().y + shape.getSize().y;
-            shape.setSize({ normalWidth, normalHeight });
-            shape.setPosition({ shape.getPosition().x, bottom - normalHeight });
-        }
-    }
-
-    if (climbing && !onLadderArea)
-    {
-        climbing = false;
-    }
-
-    // Crouch / Stealth (disabled while climbing)
-    if (!climbing)
+    // Crouch / Stealth
     {
         bool wantCrouch =
             sf::Keyboard::isKeyPressed(sf::Keyboard::Key::LShift) ||
             sf::Keyboard::isKeyPressed(sf::Keyboard::Key::LControl) ||
             sf::Keyboard::isKeyPressed(sf::Keyboard::Key::C) ||
-            (downHeld && !onLadderArea);
+            downHeld;
 
         if (wantCrouch && !crouching)
         {
@@ -121,7 +82,7 @@ void Player::update(
 
     // Horizontal movement
     velocity.x = 0.0f;
-    float activeSpeed = crouching ? crouchSpeed : (climbing ? walkSpeed * 0.7f : walkSpeed);
+    float activeSpeed = crouching ? crouchSpeed : walkSpeed;
     if (leftHeld) velocity.x -= activeSpeed;
     if (rightHeld) velocity.x += activeSpeed;
 
@@ -145,55 +106,10 @@ void Player::update(
     }
 
     // Vertical movement
-    if (climbing)
-    {
-        velocity.y = 0.0f;
-        if (upHeld) velocity.y -= climbSpeed;
-        if (downHeld) velocity.y += climbSpeed;
-
-        shape.move({ 0.0f, velocity.y * deltaTime });
-        isGrounded = false;
-        falling = false;
-
-        // Clamp at the top of the ladder so feet stay level with the top platform
-        if (findFirstOverlap(getBounds(), ladders, activeLadder))
-        {
-            float minTopY = activeLadder.position.y - shape.getSize().y + 2.0f;
-            if (shape.getPosition().y < minTopY)
-            {
-                shape.setPosition({ shape.getPosition().x, minTopY });
-            }
-        }
-
-        for (const auto& solid : solids)
-        {
-            if (getBounds().findIntersection(solid).has_value())
-            {
-                if (velocity.y > 0.0f)
-                {
-                    shape.setPosition({ shape.getPosition().x, solid.position.y - shape.getSize().y });
-                    velocity.y = 0.0f;
-                    isGrounded = true;
-                    climbing = false;
-                }
-                else if (velocity.y < 0.0f)
-                {
-                    shape.setPosition({ shape.getPosition().x, solid.position.y + solid.size.y });
-                    velocity.y = 0.0f;
-                }
-            }
-        }
-
-        if (!overlapsAny(getBounds(), ladders))
-        {
-            climbing = false;
-        }
-    }
-    else
     {
         const bool jumpPressed =
             sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Space) ||
-            (upHeld && !onLadderArea);
+            upHeld;
 
         if (jumpPressed && isGrounded && !crouching)
         {
@@ -274,9 +190,7 @@ void Player::update(
     }
 
     // Visual state feedback
-    if (climbing)
-        shape.setFillColor(sf::Color(255, 200, 80));
-    else if (crouching)
+    if (crouching)
         shape.setFillColor(sf::Color(45, 95, 140));
     else
         shape.setFillColor(sf::Color(80, 200, 240));

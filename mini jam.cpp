@@ -15,6 +15,7 @@ int main()
     GameState state;
     SceneManager scenes(state, font);
     sf::Clock clock;
+    bool cursorVisible = true;
 
     while (window.isOpen())
     {
@@ -30,6 +31,15 @@ int main()
         }
 
         scenes.update(dt);
+
+        bool wantCursor = scenes.wantsMouse();
+
+        if (wantCursor != cursorVisible)
+        {
+            cursorVisible = wantCursor;
+            window.setMouseCursorVisible(cursorVisible);
+        }
+
         scenes.draw(window);
         window.display();
     }

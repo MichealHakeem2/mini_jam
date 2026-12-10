@@ -34,6 +34,9 @@
     <Filter Include="src\ui">
       <UniqueIdentifier>{A1B2C3D4-1111-4222-8333-444455556606}</UniqueIdentifier>
     </Filter>
+    <Filter Include="src\props">
+      <UniqueIdentifier>{A1B2C3D4-1111-4222-8333-444455556607}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="mini jam.cpp">
@@ -54,7 +57,13 @@
     <ClCompile Include="src\items\Ingredient.cpp">
       <Filter>src\items</Filter>
     </ClCompile>
+    <ClCompile Include="src\puzzle\ConnectPuzzle.cpp">
+      <Filter>src\puzzle</Filter>
+    </ClCompile>
     <ClCompile Include="src\puzzle\SlidingPuzzle.cpp">
+      <Filter>src\puzzle</Filter>
+    </ClCompile>
+    <ClCompile Include="src\puzzle\TarotPuzzle.cpp">
       <Filter>src\puzzle</Filter>
     </ClCompile>
     <ClCompile Include="src\rooms\KitchenRoom.cpp">
@@ -116,7 +125,19 @@
     <ClInclude Include="src\items\Ingredient.h">
       <Filter>src\items</Filter>
     </ClInclude>
+    <ClInclude Include="src\props\PushableBox.h">
+      <Filter>src\props</Filter>
+    </ClInclude>
+    <ClInclude Include="src\puzzle\ConnectPuzzle.h">
+      <Filter>src\puzzle</Filter>
+    </ClInclude>
+    <ClInclude Include="src\puzzle\Puzzle.h">
+      <Filter>src\puzzle</Filter>
+    </ClInclude>
     <ClInclude Include="src\puzzle\SlidingPuzzle.h">
+      <Filter>src\puzzle</Filter>
+    </ClInclude>
+    <ClInclude Include="src\puzzle\TarotPuzzle.h">
       <Filter>src\puzzle</Filter>
     </ClInclude>
     <ClInclude Include="src\rooms\KitchenRoom.h">

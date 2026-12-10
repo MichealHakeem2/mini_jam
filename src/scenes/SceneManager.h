@@ -9,6 +9,7 @@ public:
     void handleEvent(const Event& e, RenderWindow& w);
     void update(float dt);
     void draw(RenderWindow& w);
+    bool wantsMouse() const;
 
 private:
     void change(SceneId id);

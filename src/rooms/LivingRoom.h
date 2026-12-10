@@ -9,6 +9,7 @@ public:
     LivingRoom(GameState& s, const Font& f);
     void handleEvent(const Event& e, RenderWindow& w) override;
     void draw(RenderWindow& w) override;
+    bool wantsMouse() const override;
 
 protected:
     bool onInteract() override;

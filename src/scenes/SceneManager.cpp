@@ -65,3 +65,5 @@ void SceneManager::update(float dt) {
 }
 
 void SceneManager::draw(sf::RenderWindow& w) { current->draw(w); }
+
+bool SceneManager::wantsMouse() const { return current->wantsMouse(); }

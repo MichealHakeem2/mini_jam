@@ -29,7 +29,6 @@ public:
             w.draw(heart);
         }
 
-        // Stealth indicator
         sf::RectangleShape stealthBox({ 145.f, 30.f });
         stealthBox.setPosition({ 730.f, 16.f });
         stealthBox.setFillColor(isStealth ? sf::Color(35, 110, 150) : sf::Color(45, 45, 55));

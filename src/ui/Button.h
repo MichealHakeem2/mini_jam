@@ -16,7 +16,6 @@ public:
         rect.setOutlineThickness(2.f);
         rect.setOutlineColor(sf::Color(205, 165, 90));
 
-        // Center the text
         label.setFillColor(sf::Color(255, 230, 180));
 
         sf::FloatRect textBounds = label.getLocalBounds();
@@ -30,7 +29,6 @@ public:
             pos.y + size.y / 2.f
             });
 
-        // Soft glow behind the button
         glow.setSize(size);
         glow.setPosition(pos);
         glow.setFillColor(sf::Color(150, 90, 220, 35));

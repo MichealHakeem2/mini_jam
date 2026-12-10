@@ -10,8 +10,7 @@ private:
 
     float walkSpeed = 260.0f;
     float crouchSpeed = 120.0f;
-    float climbSpeed = 200.0f;
-    float jumpForce = 560.0f;
+    float jumpForce = 720.0f;
     float gravity = 1600.0f;
 
     float normalWidth = 50.0f;
@@ -20,12 +19,11 @@ private:
 
     bool isGrounded = false;
     bool crouching = false;
-    bool climbing = false;
 
     bool falling = false;
     float fallStartY = 0.0f;
     bool fallDamagePending = false;
-    float safeDropHeight = 140.0f;
+    float safeDropHeight = 190.0f;
 
 public:
     Player(sf::Vector2f startPosition);
@@ -34,15 +32,13 @@ public:
     void update(
         float deltaTime,
         const std::vector<sf::FloatRect>& solids,
-        const std::vector<sf::FloatRect>& platforms,
-        const std::vector<sf::FloatRect>& ladders
+        const std::vector<sf::FloatRect>& platforms
     );
     void draw(sf::RenderWindow& window);
 
     sf::FloatRect getBounds() const;
     sf::Vector2f getCenter() const;
     bool isOnGround() const { return isGrounded; }
-    bool isClimbing() const { return climbing; }
-    bool isStealth() const { return crouching && !climbing; }
+    bool isStealth() const { return crouching; }
     bool consumeFallDamage();
 };

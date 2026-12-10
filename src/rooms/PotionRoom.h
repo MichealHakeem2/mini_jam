@@ -8,6 +8,7 @@ public:
 
 protected:
     bool onInteract() override;
+    void onPuzzleSolved() override;
     string prompt() const override;
     void updateWorld(float dt) override;
     void drawWorld(RenderWindow& w) override;
@@ -16,4 +17,7 @@ protected:
 private:
     RectangleShape cauldron;
     Witch witch;
+    bool ritualWaiting = false;
+    bool ritualPending = false;
+    float ritualTimer = 0.f;
 };
