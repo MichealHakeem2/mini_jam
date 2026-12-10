@@ -80,7 +80,7 @@ void SceneManager::playMusicFor(SceneId id) {
     else if (id == SceneId::Outside)
         path = "assets/audio/outdoor animation music -maybe-.mp3";
     else if (id == SceneId::GameOver)
-        path = "assets/audio/game over music -maybe-.mp3";
+        path = "assets/audio/game over music - maybe.mp3";
 
     if (music.openFromFile(path)) {
         music.setLooping(true);
