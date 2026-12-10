@@ -2,7 +2,7 @@
 
 PotionRoom::PotionRoom(GameState& s, const sf::Font& f)
     : Room(s, f, "Potion room", sf::Color(65, 35, 90)),
-    witch({ 960.f, 560.f }, false)
+    witch({ 1050.f, 560.f }, 480.f, 1180.f, false)
 {
     addDoor(18.f, 415.f, 75.f, 185.f, SceneId::Kitchen, "Kitchen");
 

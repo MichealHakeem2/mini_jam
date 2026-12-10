@@ -65,7 +65,6 @@ void Player::update(
     sf::FloatRect activeLadder;
     const bool onLadderArea = findFirstOverlap(getBounds(), ladders, activeLadder);
 
-    // Enter climbing when touching a ladder and pressing Up (or Down while airborne)
     if (!climbing && onLadderArea && (upHeld || (downHeld && !isGrounded)))
     {
         climbing = true;
@@ -86,7 +85,6 @@ void Player::update(
         climbing = false;
     }
 
-    // Crouch / Stealth (disabled while climbing)
     if (!climbing)
     {
         bool wantCrouch =
@@ -104,7 +102,6 @@ void Player::update(
         }
         else if (!wantCrouch && crouching)
         {
-            // Inset slightly so standing on a floor or brushing a wall never blocks stand-up
             float bottom = shape.getPosition().y + shape.getSize().y;
             sf::FloatRect standingCheck(
                 { shape.getPosition().x + 1.0f, bottom - normalHeight },
@@ -119,7 +116,6 @@ void Player::update(
         }
     }
 
-    // Horizontal movement
     velocity.x = 0.0f;
     float activeSpeed = crouching ? crouchSpeed : (climbing ? walkSpeed * 0.7f : walkSpeed);
     if (leftHeld) velocity.x -= activeSpeed;
@@ -127,7 +123,7 @@ void Player::update(
 
     shape.move({ velocity.x * deltaTime, 0.0f });
 
-    // Clamp to room width (1280)
+
     if (shape.getPosition().x < 0.0f)
         shape.setPosition({ 0.0f, shape.getPosition().y });
     if (shape.getPosition().x + shape.getSize().x > 1280.0f)
@@ -144,7 +140,6 @@ void Player::update(
         }
     }
 
-    // Vertical movement
     if (climbing)
     {
         velocity.y = 0.0f;
@@ -155,7 +150,6 @@ void Player::update(
         isGrounded = false;
         falling = false;
 
-        // Clamp at the top of the ladder so feet stay level with the top platform
         if (findFirstOverlap(getBounds(), ladders, activeLadder))
         {
             float minTopY = activeLadder.position.y - shape.getSize().y + 2.0f;
@@ -206,7 +200,6 @@ void Player::update(
         velocity.y += gravity * deltaTime;
         shape.move({ 0.0f, velocity.y * deltaTime });
 
-        // Track fall start from the apex / moment of descent
         if (!isGrounded && velocity.y > 0.0f && !falling)
         {
             falling = true;
@@ -216,7 +209,6 @@ void Player::update(
         isGrounded = false;
         float currentBottom = shape.getPosition().y + shape.getSize().y;
 
-        // Solid collisions (top and bottom)
         for (const auto& solid : solids)
         {
             if (getBounds().findIntersection(solid).has_value())
@@ -236,7 +228,6 @@ void Player::update(
             }
         }
 
-        // One-way platform collisions (land on top only)
         if (velocity.y >= 0.0f)
         {
             sf::FloatRect bounds = getBounds();
@@ -273,7 +264,6 @@ void Player::update(
         }
     }
 
-    // Visual state feedback
     if (climbing)
         shape.setFillColor(sf::Color(255, 200, 80));
     else if (crouching)
