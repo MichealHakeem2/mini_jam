@@ -1,7 +1,7 @@
 #pragma once
 #include "Scene.h"
 #include "../core/GameState.h"
-#include "../ui/Button.h"
+#include <array>
 
 class StoryScene : public Scene {
 public:
@@ -11,7 +11,15 @@ public:
     void draw(RenderWindow& w) override;
 
 private:
+    static constexpr std::size_t COUNT = 5;
+
     GameState& state;
-    Text text;
-    Button next;
+    std::array<Texture, COUNT> textures;
+    Sprite sprite;                       // لازم تتعمل بعد textures
+    std::array<float, COUNT> durations;  // مدة كل صورة بالثواني
+    std::size_t index = 0;
+    float timer = 0.f;
+
+    void showImage(std::size_t i);
+    void nextImage();
 };
