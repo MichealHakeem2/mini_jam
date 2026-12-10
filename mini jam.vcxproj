@@ -218,6 +218,15 @@
     <ClInclude Include="VisionCone.h" />
     <ClInclude Include="Witch.h" />
   </ItemGroup>
+  <ItemGroup>
+    <Image Include="assets\props\collectables\aloevera.png" />
+    <Image Include="assets\props\collectables\crow skull.png" />
+    <Image Include="assets\props\collectables\eye.png" />
+    <Image Include="assets\props\collectables\finger.png" />
+    <Image Include="assets\props\collectables\horn.png" />
+    <Image Include="assets\props\collectables\rosemary.png" />
+    <Image Include="assets\props\collectables\slime.png" />
+  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>

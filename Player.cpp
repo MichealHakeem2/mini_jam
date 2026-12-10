@@ -1,12 +1,23 @@
-
 #include "Player.h"
 #include <algorithm>
+#include <cmath>
 
 Player::Player(sf::Vector2f startPosition)
 {
+    // Change this to the folder where your PNGs are
+    loadTextures("assets/player/");
     reset(startPosition);
 }
 
+void Player::loadTextures(const std::string& folder)
+{
+    texturesLoaded =
+        idleTex.loadFromFile(folder + "idle.png") &&
+        walkTex1.loadFromFile(folder + "walk.png") &&
+        walkTex2.loadFromFile(folder + "walk2.png") &&
+        crouchTex1.loadFromFile(folder + "crouch1.png") &&
+        crouchTex2.loadFromFile(folder + "crouch2.png");
+}
 void Player::reset(sf::Vector2f startPosition)
 {
     shape.setSize({ normalWidth, normalHeight });
@@ -17,6 +28,10 @@ void Player::reset(sf::Vector2f startPosition)
     velocity = { 0.0f, 0.0f };
     isGrounded = false;
     crouching = false;
+
+    facingRight = true;
+    animTimer = 0.0f;
+    animFrame = 0;
 }
 
 void Player::update(
@@ -101,6 +116,10 @@ void Player::update(
 
     if (rightHeld)
         velocity.x += activeSpeed;
+
+    // Facing direction
+    if (velocity.x > 0.0f) facingRight = true;
+    else if (velocity.x < 0.0f) facingRight = false;
 
     shape.move({ velocity.x * deltaTime, 0.0f });
 
@@ -215,15 +234,75 @@ void Player::update(
         }
     }
 
+    updateAnimation(deltaTime);
+
+    // Fallback colors (only seen if textures fail to load)
     if (crouching)
         shape.setFillColor(sf::Color(45, 95, 140));
     else
         shape.setFillColor(sf::Color(80, 200, 240));
 }
 
+void Player::updateAnimation(float deltaTime)
+{
+    bool moving = velocity.x != 0.0f;
+
+    if (moving)
+    {
+        animTimer += deltaTime;
+        if (animTimer >= frameTime)
+        {
+            animTimer -= frameTime;
+            animFrame = 1 - animFrame;   // toggle 0 <-> 1
+        }
+    }
+    else
+    {
+        animTimer = 0.0f;
+        animFrame = 0;
+    }
+}
+
+const sf::Texture& Player::currentTexture() const
+{
+    bool moving = velocity.x != 0.0f;
+
+    if (crouching)
+    {
+        if (!moving) return crouchTex1;
+        return animFrame == 0 ? crouchTex1 : crouchTex2;
+    }
+
+    if (!moving) return idleTex;
+    return animFrame == 0 ? walkTex1 : walkTex2;
+}
+
 void Player::draw(sf::RenderWindow& window)
 {
-    window.draw(shape);
+    if (!texturesLoaded)
+    {
+        window.draw(shape);
+        return;
+    }
+
+    const sf::Texture& tex = currentTexture();
+    sf::Sprite sprite(tex);
+
+    // Same scale for every frame, based on the idle image,
+    // so the character doesn't change size between frames.
+    const sf::Vector2u idleSize = idleTex.getSize();
+    float scale = (idleSize.y > 0) ? drawHeight / idleSize.y : 1.0f;
+
+    // Origin at bottom-center so the feet stay on the ground and flipping works
+    const sf::Vector2u texSize = tex.getSize();
+    sprite.setOrigin({ texSize.x * 0.5f, static_cast<float>(texSize.y) });
+
+    sprite.setScale({ facingRight ? scale : -scale, scale });
+
+    sf::FloatRect b = getBounds();
+    sprite.setPosition({ b.position.x + b.size.x * 0.5f, b.position.y + b.size.y });
+
+    window.draw(sprite);
 }
 
 sf::FloatRect Player::getBounds() const

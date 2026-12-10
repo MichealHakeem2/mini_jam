@@ -1,11 +1,12 @@
-
 #pragma once
 #include <SFML/Graphics.hpp>
 #include <vector>
+#include <string>
 
 class Player
 {
 private:
+    // Hitbox (used for collision, not drawn when textures load)
     sf::RectangleShape shape;
     sf::Vector2f velocity{ 0.0f, 0.0f };
 
@@ -20,6 +21,26 @@ private:
 
     bool isGrounded = false;
     bool crouching = false;
+
+    // ===== Sprite / animation =====
+    sf::Texture idleTex;
+    sf::Texture walkTex1;
+    sf::Texture walkTex2;
+    sf::Texture crouchTex1;
+    sf::Texture crouchTex2;
+
+    bool texturesLoaded = false;
+    bool facingRight = true;
+
+    float animTimer = 0.0f;
+    int animFrame = 0;          // 0 or 1
+    float frameTime = 0.15f;    // seconds per frame (lower = faster)
+
+    float drawHeight = 100.0f;  // how tall the standing sprite is drawn on screen
+
+    void loadTextures(const std::string& folder);
+    void updateAnimation(float deltaTime);
+    const sf::Texture& currentTexture() const;
 
 public:
     Player(sf::Vector2f startPosition);
