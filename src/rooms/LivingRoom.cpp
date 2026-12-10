@@ -18,7 +18,8 @@ LivingRoom::LivingRoom(GameState& s, const sf::Font& f)
 
     addBox(220.f, 589.f, 75.f, 75.f);
     addBox(420.f, 589.f, 75.f, 75.f);
-
+    addWall(-40.f, 150.f, 80.f, 570.f);
+    addWall(1240.f, 150.f, 80.f, 570.f);
     addPlatform(530.f, 435.f, 265.f);
     addPlatform(880.f, 390.f, 215.f);
 

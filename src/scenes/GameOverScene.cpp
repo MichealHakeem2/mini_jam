@@ -20,11 +20,8 @@ GameOverScene::GameOverScene(GameState& s, const Font& f)
         });
     }
 
-    continueNormal = makeButton("assets/ui/game over/continue.png", { 640.f, 460.f }, 64.f);
-    continueHover = makeButton("assets/ui/game over/continue shiny.png", { 640.f, 460.f }, 64.f);
-
-    menuNormal = makeButton("assets/ui/game over/return to main menu.png", { 640.f, 580.f }, 64.f);
-    menuHover = makeButton("assets/ui/game over/return to main menu shiny.png", { 640.f, 580.f }, 64.f);
+    menuNormal = makeButton("assets/ui/game over/return to main menu.png", { 640.f, 520.f }, 64.f);
+    menuHover = makeButton("assets/ui/game over/return to main menu shiny.png", { 640.f, 520.f }, 64.f);
 
     if (continueNormal) {
         sf::Vector2u size = continueNormal->getTexture().getSize();

@@ -60,12 +60,11 @@ KitchenRoom::KitchenRoom(GameState& s, const sf::Font& f)
         "Living Room"
     );
 
-    // FIX: addDoor accepts only one optional bool argument.
-    // The image path cannot be passed to this function.
     addDoor(
         780.f, 80.f, 270.f, 225.f,
         SceneId::PotionRoom,
-        "Potion Room"
+        "Potion Room",
+        false, "assets/props/kitchen/vent.png"
     );
 
     // Platforms

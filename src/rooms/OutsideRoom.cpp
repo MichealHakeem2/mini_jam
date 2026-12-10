@@ -25,4 +25,5 @@ OutsideRoom::OutsideRoom(GameState& s, const sf::Font& f)
         "Living Room",
         true
     );
+    addWall(1140.f, 150.f, 80.f, 570.f);
 }

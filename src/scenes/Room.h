@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <iostream>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -159,9 +160,6 @@ public:
 
                     if (ing >= 0 && ing < 7) {
                         state.ingredientPuzzlesSolved[ing] = true;
-
-                        // Collected automatically: no extra E press needed
-                        state.ingredients[ing] = true;
                     }
                 }
 
@@ -220,10 +218,9 @@ public:
         for (const auto& b : pushables)
             b.draw(w);
 
-        for (int i = 0; i < static_cast<int>(doors.size()); i++) {
-            w.draw(doors[i].shape);
-            w.draw(doors[i].label);
-        }
+        for (const auto& d : doors)
+            if (d.sprite)
+                w.draw(*d.sprite);
 
         // Draw ingredient images
         for (int i = 0; i < static_cast<int>(spots.size()); i++) {
@@ -267,6 +264,9 @@ public:
 
         player.draw(w);
 
+        for (const auto& d : doors)
+            if (near(d.shape))
+                w.draw(d.label);
         // Bigger transparent top bar
         sf::RectangleShape topBar({ 1280.f, 165.f });
         topBar.setPosition({ 0.f, 0.f });
@@ -322,6 +322,8 @@ protected:
 
         bool requiresPuzzle = false;
         bool puzzleSolved = false;
+
+        std::optional<sf::Sprite> sprite;
     };
 
     void setBackground(const std::string& path) {
@@ -411,6 +413,15 @@ protected:
         rebuildSolids();
     }
 
+    void addWall(float x, float y, float width, float height) {
+
+        staticSolids.push_back(
+            sf::FloatRect({ x, y }, { width, height })
+        );
+
+        rebuildSolids();
+    }
+
     void addPlatform(float x, float y, float width,
         float height = 16.f,
         sf::Color color = sf::Color(165, 115, 70, 230)) {
@@ -418,9 +429,9 @@ protected:
         sf::RectangleShape r({ width, height });
 
         r.setPosition({ x, y });
-        r.setFillColor(color);
+        r.setFillColor(sf::Color(color.r, color.g, color.b, 60));
         r.setOutlineThickness(2.f);
-        r.setOutlineColor(sf::Color(85, 55, 30));
+        r.setOutlineColor(sf::Color(85, 55, 30, 120));
 
         platformShapes.push_back(r);
 
@@ -529,14 +540,15 @@ protected:
 
     void addDoor(float x, float y, float width, float height,
         SceneId targetScene, const std::string& text,
-        bool needsPuzzle = false) {
+        bool needsPuzzle = false,
+        const std::string& texPath = "") {
 
         sf::RectangleShape r({ width, height });
 
         r.setPosition({ x, y });
-        r.setFillColor(sf::Color(70, 45, 30, 210));
+        r.setFillColor(sf::Color(70, 45, 30, 60));
         r.setOutlineThickness(2.f);
-        r.setOutlineColor(sf::Color(220, 190, 130));
+        r.setOutlineColor(sf::Color(220, 190, 130, 120));
 
         sf::Text t(font, text, 18);
 
@@ -553,6 +565,24 @@ protected:
             needsPuzzle,
             false
             });
+
+        if (!texPath.empty()) {
+            const sf::Texture* tex = AssetManager::get(texPath);
+            if (tex != nullptr) {
+                sf::Vector2u sz = tex->getSize();
+                float s = std::min(
+                    width / static_cast<float>(sz.x),
+                    height / static_cast<float>(sz.y));
+
+                sf::Sprite sp(*tex);
+                sp.setScale({ s, s });
+                sp.setPosition({
+                    x + (width - sz.x * s) * 0.5f,
+                    y + (height - sz.y * s) * 0.5f
+                    });
+                doors.back().sprite = sp;
+            }
+        }
     }
 
     void addSpot(float x, float y, float width, float height,
