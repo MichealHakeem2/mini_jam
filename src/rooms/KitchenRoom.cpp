@@ -83,7 +83,7 @@ KitchenRoom::KitchenRoom(GameState& s, const sf::Font& f)
     addSpot(205.f, 575.f, 70.f, 70.f, 3, 4);
 
     // Ingredient 5: Rosemary - Direct collection
-    addSpot(650.f, 135.f, 100.f, 100.f, 5, 0);
+    addSpot(650.f, 135.f, 100.f, 100.f, 5, 5);
 
     // Ingredient 6: Slime - Direct collection
     addSpot(500.f, 360.f, 55.f, 55.f, 6, 0);
