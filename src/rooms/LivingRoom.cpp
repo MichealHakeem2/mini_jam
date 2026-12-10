@@ -5,7 +5,6 @@
 LivingRoom::LivingRoom(GameState& s, const sf::Font& f)
     : Room(s, f, "Living room", sf::Color(195, 175, 155),
         sf::Color(130, 80, 45)),
-    closeButton(f, "Close", { 800.f, 140.f }, { 120.f, 45.f }),
     parrot({ 760.f, 550.f }, 620.f, 1020.f),
     spider({ { 315.f, 590.f }, { 405.f, 590.f }, { 405.f, 470.f } })
 {
@@ -48,10 +47,19 @@ void LivingRoom::handleEvent(
 {
     if (bookOpen)
     {
-        if (closeButton.isClicked(e, w))
+        if (const auto* m = e.getIf<sf::Event::MouseButtonPressed>())
         {
-            bookOpen = false;
-            frozen = false;
+            if (m->button == sf::Mouse::Button::Left)
+            {
+                sf::Vector2f p = w.mapPixelToCoords(m->position);
+
+                if (p.x >= 895.f && p.x <= 932.f &&
+                    p.y >= 92.f && p.y <= 132.f)
+                {
+                    bookOpen = false;
+                    frozen = false;
+                }
+            }
         }
 
         return;
@@ -150,13 +158,6 @@ void LivingRoom::draw(sf::RenderWindow& w)
     head.setPosition({ 370.f, 100.f });
     w.draw(head);
 
-    if (const sf::Texture* icon = AssetManager::get("assets/ui/in game/book ui1.png")) {
-        sf::Sprite bookIcon(*icon);
-        bookIcon.setScale({ 0.5f, 0.5f });
-        bookIcon.setPosition({ 855.f, 102.f });
-        w.draw(bookIcon);
-    }
-
     for (int i = 0; i < 7; i++)
     {
         std::string line =
@@ -171,12 +172,10 @@ void LivingRoom::draw(sf::RenderWindow& w)
         w.draw(t);
     }
 
-    closeButton.draw(w);
-
     if (const sf::Texture* x = AssetManager::get("assets/ui/in game/button X.png")) {
         sf::Sprite xIcon(*x);
         xIcon.setScale({ 0.3f, 0.3f });
-        xIcon.setPosition({ 866.f, 146.f });
+        xIcon.setPosition({ 895.f, 92.f });
         w.draw(xIcon);
     }
 }

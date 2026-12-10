@@ -2,7 +2,6 @@
 #pragma once
 #include <optional>
 #include "../scenes/Room.h"
-#include "../ui/Button.h"
 #include "../../Parrot.h"
 #include "../../Spider.h"
 
@@ -25,7 +24,6 @@ private:
     std::optional<Sprite> bookSprite;
     bool bookOpen = false;
 
-    Button closeButton;
     Parrot parrot;
     Spider spider;
 

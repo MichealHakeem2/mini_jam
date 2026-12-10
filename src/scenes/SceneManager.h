@@ -18,6 +18,7 @@ private:
     void change(SceneId id);
     void playMusicFor(SceneId id);
     void applySound();
+    void setVolumeFromX(float x);
 
     GameState& state;
     const Font& font;
@@ -27,8 +28,11 @@ private:
 
     sf::Music music;
     bool paused = false;
+    bool inSettings = false;
+    bool volumeDragging = false;
 
     Button continueBtn;
     Button settingsBtn;
     Button quitBtn;
+    Button backBtn;
 };
