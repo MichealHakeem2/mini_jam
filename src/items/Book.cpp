@@ -20,8 +20,8 @@ Book::Book(sf::Vector2f position, sf::Vector2f size)
     // Invisible close button hitbox over the top-right of the image
     closeButtonShape_.setSize({ 40.f, 40.f });
     closeButtonShape_.setPosition({
-        panelShape_.getPosition().x + panelShape_.getSize().x - 50.f,
-        panelShape_.getPosition().y + 10.f
+        panelShape_.getPosition().x + panelShape_.getSize().x - 35.f,
+        panelShape_.getPosition().y + 5.f
         });
 
     // Load the book UI image
