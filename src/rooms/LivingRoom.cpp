@@ -4,17 +4,17 @@
 
 LivingRoom::LivingRoom(GameState& s, const sf::Font& f)
     : Room(s, f, "Living room", sf::Color(195, 175, 155),
-        sf::Color(130, 80, 45)),
+        sf::Color(130, 80, 45), 635.f),
     parrot({ 760.f, 550.f }, 620.f, 1020.f),
-    spider({ { 315.f, 590.f }, { 405.f, 590.f }, { 405.f, 470.f } })
+    spider({ { 315.f, 635.f }, { 405.f, 635.f }, { 405.f, 470.f } })
 {
     setBackground("assets/backgrounds-scenes/living room.png");
 
-    addDoor(18.f, 415.f, 75.f, 185.f, SceneId::Outside, "Outside");
-    addDoor(1187.f, 415.f, 75.f, 185.f, SceneId::Kitchen, "Kitchen");
+    addDoor(18.f, 450.f, 75.f, 185.f, SceneId::Outside, "Outside");
+    addDoor(1187.f, 450.f, 75.f, 185.f, SceneId::Kitchen, "Kitchen");
 
-    addBox(220.f, 525.f, 75.f, 75.f);
-    addBox(420.f, 525.f, 75.f, 75.f);
+    addBox(220.f, 560.f, 75.f, 75.f);
+    addBox(420.f, 560.f, 75.f, 75.f);
 
     addPlatform(530.f, 435.f, 265.f);
     addPlatform(880.f, 390.f, 215.f);
@@ -38,7 +38,7 @@ LivingRoom::LivingRoom(GameState& s, const sf::Font& f)
     addSpot(955.f, 315.f, 70.f, 75.f, 1, 3);
 
     // Ingredient 4: Horn - Direct collection
-    addSpot(600.f, 520.f, 55.f, 55.f, 4, 0);
+    addSpot(600.f, 580.f, 55.f, 55.f, 4, 0);
 }
 
 void LivingRoom::handleEvent(

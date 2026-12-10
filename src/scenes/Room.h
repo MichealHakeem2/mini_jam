@@ -27,7 +27,8 @@ public:
     Room(GameState& s, const sf::Font& f,
         const std::string& name,
         sf::Color bgColorInput,
-        sf::Color groundColor = sf::Color(95, 145, 70))
+        sf::Color groundColor = sf::Color(95, 145, 70),
+        float floorTop = 600.f)
         : state(s),
         font(f),
         bgColor(bgColorInput),
@@ -39,12 +40,12 @@ public:
         title.setPosition({ 20.f, 12.f });
         hint.setPosition({ 20.f, 52.f });
 
-        floor.setSize({ 1280.f, 120.f });
-        floor.setPosition({ 0.f, floorY });
+        floor.setSize({ 1280.f, 140.f });
+        floor.setPosition({ 0.f, floorTop });
         floor.setFillColor(groundColor);
 
         floorEdge.setSize({ 1280.f, 6.f });
-        floorEdge.setPosition({ 0.f, floorY });
+        floorEdge.setPosition({ 0.f, floorTop });
         floorEdge.setFillColor(lighten(groundColor, 45));
 
         solids.push_back(floor.getGlobalBounds());
@@ -198,9 +199,6 @@ public:
 
         if (bgAnim)
             bgAnim->draw(w);
-
-        w.draw(floor);
-        w.draw(floorEdge);
 
         for (const auto& p : platformShapes)
             w.draw(p);
@@ -794,6 +792,4 @@ protected:
 
     bool pendingDoorTransition = false;
     SceneId pendingDoorTarget = SceneId::Start;
-
-    const float floorY = 600.f;
 };
