@@ -1,8 +1,24 @@
-
 #include "LivingRoom.h"
 #include "../core/AssetManager.h"
 
 #include <iostream>
+
+namespace
+{
+    // ???? ???? ???? ??? X ?? ??? ?? (??? hitbox ??????? ???????? ????)
+    const sf::Vector2f CLOSE_BTN_POS{ 800.f, 92.f };
+    const float CLOSE_BTN_SCALE = 0.3f;
+    const sf::Vector2f CLOSE_BTN_FALLBACK_SIZE{ 55.f, 58.f };
+
+    // ??? ??? hitbox = ??? ???? ??? X × ??? scale
+    sf::Vector2f closeBtnSize()
+    {
+        if (const sf::Texture* x = AssetManager::get("assets/ui/in game/button X.png"))
+            return sf::Vector2f(x->getSize()) * CLOSE_BTN_SCALE;
+
+        return CLOSE_BTN_FALLBACK_SIZE;
+    }
+}
 
 LivingRoom::LivingRoom(GameState& s, const sf::Font& f)
     : Room(s, f, "Living room", sf::Color(195, 175, 155),
@@ -60,11 +76,8 @@ LivingRoom::LivingRoom(GameState& s, const sf::Font& f)
     // Ingredient 1: Crow Skull
     addSpot(955.f, 315.f, 70.f, 75.f, 1, 3);
 
-
     // Ingredient 4: Horn - Direct collection
     addSpot(600.f, 590.f, 55.f, 55.f, 4, 0);
-
-
 }
 
 void LivingRoom::handleEvent(const sf::Event& e, sf::RenderWindow& w)
@@ -76,9 +89,12 @@ void LivingRoom::handleEvent(const sf::Event& e, sf::RenderWindow& w)
             if (m->button == sf::Mouse::Button::Left)
             {
                 sf::Vector2f p = w.mapPixelToCoords(m->position);
+                sf::Vector2f size = closeBtnSize();
 
-                if (p.x >= 895.f && p.x <= 950.f &&
-                    p.y >= 92.f && p.y <= 150.f)
+                if (p.x >= CLOSE_BTN_POS.x &&
+                    p.x <= CLOSE_BTN_POS.x + size.x &&
+                    p.y >= CLOSE_BTN_POS.y &&
+                    p.y <= CLOSE_BTN_POS.y + size.y)
                 {
                     bookOpen = false;
                     frozen = false;
@@ -252,8 +268,8 @@ void LivingRoom::draw(sf::RenderWindow& w)
     if (const sf::Texture* x = AssetManager::get("assets/ui/in game/button X.png"))
     {
         sf::Sprite xIcon(*x);
-        xIcon.setScale({ 0.3f, 0.3f });
-        xIcon.setPosition({ 895.f, 92.f });
+        xIcon.setScale({ CLOSE_BTN_SCALE, CLOSE_BTN_SCALE });
+        xIcon.setPosition(CLOSE_BTN_POS);
 
         w.draw(xIcon);
     }
