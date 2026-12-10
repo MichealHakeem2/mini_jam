@@ -1,5 +1,6 @@
 
 #pragma once
+#include <algorithm>
 #include <SFML/Graphics.hpp>
 #include <string>
 #include "../core/GameState.h"
@@ -17,19 +18,44 @@ public:
         const std::string& extraInfo = "")
     {
         // Ingredients slots
+        static const char* const ingredientPaths[7] = {
+            "assets/props/collectables/aloevera.png",
+            "assets/props/collectables/crow skull.png",
+            "assets/props/collectables/eye.png",
+            "assets/props/collectables/finger.png",
+            "assets/props/collectables/horn.png",
+            "assets/props/collectables/rosemary.png",
+            "assets/props/collectables/slime.png"
+        };
+
         for (int i = 0; i < 7; i++) {
             sf::RectangleShape slot({ 42.f, 42.f });
             slot.setPosition({ 20.f + i * 46.f, 92.f });
 
-            slot.setFillColor(
-                s.ingredients[i]
-                ? sf::Color::Yellow
-                : sf::Color(40, 40, 40)
-            );
+            slot.setFillColor(sf::Color(40, 40, 40));
 
             slot.setOutlineThickness(2.f);
             slot.setOutlineColor(sf::Color::White);
             w.draw(slot);
+
+            if (!s.ingredients[i])
+                continue;
+
+            if (const sf::Texture* t =
+                AssetManager::get(ingredientPaths[i])) {
+
+                sf::Vector2u sz = t->getSize();
+                float sc = std::min(38.f / (float)sz.x,
+                    38.f / (float)sz.y);
+
+                sf::Sprite img(*t);
+                img.setScale({ sc, sc });
+                img.setPosition({
+                    20.f + i * 46.f + (42.f - sz.x * sc) * 0.5f,
+                    92.f + (42.f - sz.y * sc) * 0.5f
+                });
+                w.draw(img);
+            }
         }
 
         // Health bar and cat image
