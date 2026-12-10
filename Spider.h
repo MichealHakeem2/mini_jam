@@ -15,11 +15,11 @@ public:
         : m_points(std::move(points))
     {
         m_frame1Loaded = m_frame1.loadFromFile(
-            "C:/Users/Owner/Desktop/Mini Jam/mini_jam/assets/enemies/Spider copy.png"
+            "assets/enemies/Spider copy.png"
         );
 
         m_frame2Loaded = m_frame2.loadFromFile(
-            "C:/Users/Owner/Desktop/Mini Jam/mini_jam/assets/enemies/Spider.png"
+            "assets/enemies/Spider.png"
         );
 
         if (m_frame1Loaded && m_frame2Loaded)

@@ -27,11 +27,11 @@ public:
         m_cone.fovDeg = 60.f;
 
         m_frame1Loaded = m_frame1.loadFromFile(
-            "C:/Users/Owner/Desktop/Mini Jam/mini_jam/assets/enemies/Worm squish.png"
+            "assets/enemies/Worm squish.png"
         );
 
         m_frame2Loaded = m_frame2.loadFromFile(
-            "C:/Users/Owner/Desktop/Mini Jam/mini_jam/assets/enemies/Worm-stretch_.png"
+            "assets/enemies/Worm-stretch_.png"
         );
 
         if (m_frame1Loaded && m_frame2Loaded)

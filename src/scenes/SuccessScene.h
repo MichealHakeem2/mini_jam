@@ -1,4 +1,5 @@
 #pragma once
+#include <optional>
 #include "Scene.h"
 #include "../core/GameState.h"
 #include "../ui/Button.h"
@@ -14,4 +15,5 @@ private:
     GameState& state;
     sf::Text text;
     Button next;
+    std::optional<sf::Sprite> bg;
 };

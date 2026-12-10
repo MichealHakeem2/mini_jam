@@ -215,10 +215,8 @@ public:
         for (const auto& b : pushables)
             b.draw(w);
 
-        for (int i = 0; i < static_cast<int>(doors.size()); i++) {
-            w.draw(doors[i].shape);
-            w.draw(doors[i].label);
-        }
+        for (const auto& d : doors)
+            w.draw(d.shape);
 
         // Draw ingredient images
         for (int i = 0; i < static_cast<int>(spots.size()); i++) {
@@ -262,10 +260,14 @@ public:
 
         player.draw(w);
 
+        for (const auto& d : doors)
+            w.draw(d.label);
+
         // Bigger transparent top bar
         sf::RectangleShape topBar({ 1280.f, 165.f });
         topBar.setPosition({ 0.f, 0.f });
         topBar.setFillColor(sf::Color(15, 15, 25, 145));
+
         w.draw(topBar);
 
         w.draw(title);
