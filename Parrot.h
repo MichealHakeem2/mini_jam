@@ -3,12 +3,12 @@
 
 #include <SFML/Graphics.hpp>
 #include <vector>
+#include <optional>
 #include "VisionCone.h"
 
 class Parrot
 {
 public:
-
     Parrot(
         sf::Vector2f startPos,
         float leftX,
@@ -16,11 +16,6 @@ public:
     )
     {
         m_startPos = startPos;
-
-        m_body.setSize({ 40.f, 40.f });
-        m_body.setOrigin({ 20.f, 20.f });
-        m_body.setPosition(startPos);
-        m_body.setFillColor(sf::Color(255, 180, 50));
 
         m_leftX = leftX;
         m_rightX = rightX;
@@ -31,17 +26,53 @@ public:
         m_cone.range = 280.f;
         m_cone.fovDeg = 60.f;
 
+        m_frame1Loaded = m_frame1.loadFromFile(
+            "C:/Users/Owner/Desktop/Mini Jam/mini_jam/assets/enemies/Worm squish.png"
+        );
+
+        m_frame2Loaded = m_frame2.loadFromFile(
+            "C:/Users/Owner/Desktop/Mini Jam/mini_jam/assets/enemies/Worm-stretch_.png"
+        );
+
+        if (m_frame1Loaded && m_frame2Loaded)
+        {
+            m_sprite.emplace(m_frame1);
+
+            m_sprite->setOrigin({
+                m_frame1.getSize().x / 2.f,
+                m_frame1.getSize().y / 2.f
+                });
+
+            m_sprite->setPosition({
+                startPos.x,
+                startPos.y + 10.f
+                });
+
+            updateSpriteScale();
+        }
+
         reset();
     }
 
     void reset()
     {
-        m_body.setPosition(m_startPos);
-
         m_direction = 1.f;
+        m_animationTimer = 0.f;
+        m_currentFrame = 0;
+
+        if (m_sprite)
+        {
+            m_sprite->setTexture(m_frame1, true);
+
+            m_sprite->setPosition({
+                m_startPos.x,
+                m_startPos.y + 10.f
+                });
+
+            updateSpriteScale();
+        }
 
         m_alert.reset();
-
         syncCone();
     }
 
@@ -52,14 +83,10 @@ public:
         const std::vector<sf::FloatRect>& solids
     )
     {
-        syncCone();
-
-        bool seeing = m_cone.canSee(playerBounds, solids);
-
         if (!m_alert.active() && !m_alert.triggered)
         {
             float newX =
-                m_body.getPosition().x +
+                getPosition().x +
                 m_direction * m_speed * dt;
 
             if (newX >= m_rightX)
@@ -73,15 +100,34 @@ public:
                 m_direction = 1.f;
             }
 
-            m_body.setPosition({
+            setPosition({
                 newX,
-                m_startPos.y
+                m_startPos.y + 10.f
                 });
+
+            m_animationTimer += dt;
+
+            if (m_animationTimer >= 0.2f)
+            {
+                m_animationTimer = 0.f;
+                m_currentFrame = 1 - m_currentFrame;
+
+                if (m_sprite)
+                {
+                    if (m_currentFrame == 0)
+                        m_sprite->setTexture(m_frame1, true);
+                    else
+                        m_sprite->setTexture(m_frame2, true);
+
+                    updateSpriteScale();
+                }
+            }
         }
 
+        syncSpriteDirection();
         syncCone();
 
-        seeing = m_cone.canSee(playerBounds, solids);
+        bool seeing = m_cone.canSee(playerBounds, solids);
 
         m_alert.update(dt, seeing);
     }
@@ -100,22 +146,21 @@ public:
             m_cone.buildMesh(solids, coneColor)
         );
 
-        window.draw(m_body);
+        if (m_sprite)
+            window.draw(*m_sprite);
 
         if (m_alert.active())
         {
-            sf::Vector2f pos = m_body.getPosition();
+            sf::Vector2f pos = getPosition();
 
             sf::RectangleShape background({ 45.f, 6.f });
 
             background.setPosition({
                 pos.x - 22.f,
-                pos.y - 30.f
+                pos.y - 35.f
                 });
 
-            background.setFillColor(
-                sf::Color(40, 40, 40)
-            );
+            background.setFillColor(sf::Color(40, 40, 40));
 
             sf::RectangleShape progress({
                 45.f * m_alert.progress(),
@@ -148,15 +193,65 @@ public:
 
 private:
 
+    sf::Vector2f getPosition() const
+    {
+        if (m_sprite)
+            return m_sprite->getPosition();
+
+        return {
+            m_startPos.x,
+            m_startPos.y + 10.f
+        };
+    }
+
+    void setPosition(sf::Vector2f position)
+    {
+        if (m_sprite)
+            m_sprite->setPosition(position);
+    }
+
+    void updateSpriteScale()
+    {
+        if (!m_sprite)
+            return;
+
+        sf::Vector2u size = m_sprite->getTexture().getSize();
+
+        if (size.y == 0)
+            return;
+
+        float scale = 55.f / static_cast<float>(size.y);
+
+        m_sprite->setScale({
+            -scale * m_direction,
+            scale
+            });
+    }
+
+    void syncSpriteDirection()
+    {
+        updateSpriteScale();
+    }
+
     void syncCone()
     {
-        m_cone.origin = m_body.getPosition();
+        m_cone.origin = getPosition();
 
+        // اتجاه الـ Vision Cone ناحية رأس الدودة
         m_cone.facingDeg =
             (m_direction > 0.f) ? 0.f : 180.f;
     }
 
-    sf::RectangleShape m_body;
+    sf::Texture m_frame1;
+    sf::Texture m_frame2;
+
+    bool m_frame1Loaded = false;
+    bool m_frame2Loaded = false;
+
+    std::optional<sf::Sprite> m_sprite;
+
+    float m_animationTimer = 0.f;
+    int m_currentFrame = 0;
 
     vis::VisionCone m_cone;
     vis::AlertTimer m_alert;

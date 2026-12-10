@@ -5,6 +5,7 @@
 #include <vector>
 #include <cmath>
 #include <utility>
+#include <optional>
 
 class Spider
 {
@@ -13,9 +14,25 @@ public:
     explicit Spider(std::vector<sf::Vector2f> points)
         : m_points(std::move(points))
     {
-        m_body.setSize({ 30.f, 20.f });
-        m_body.setOrigin({ 15.f, 10.f });
-        m_body.setFillColor(sf::Color(40, 40, 40));
+        m_frame1Loaded = m_frame1.loadFromFile(
+            "C:/Users/Owner/Desktop/Mini Jam/mini_jam/assets/enemies/Spider copy.png"
+        );
+
+        m_frame2Loaded = m_frame2.loadFromFile(
+            "C:/Users/Owner/Desktop/Mini Jam/mini_jam/assets/enemies/Spider.png"
+        );
+
+        if (m_frame1Loaded && m_frame2Loaded)
+        {
+            m_sprite.emplace(m_frame1);
+
+            m_sprite->setOrigin({
+                m_frame1.getSize().x / 2.f,
+                m_frame1.getSize().y / 2.f
+                });
+
+            updateSpriteScale();
+        }
 
         reset();
     }
@@ -26,11 +43,21 @@ public:
         m_hitPending = false;
 
         m_forward = true;
-
         m_next = m_points.size() > 1 ? 1 : 0;
 
+        m_animationTimer = 0.f;
+        m_currentFrame = 0;
+
         if (!m_points.empty())
-            m_body.setPosition(m_points[0]);
+        {
+            setPosition(m_points[0]);
+        }
+
+        if (m_sprite && m_frame1Loaded)
+        {
+            m_sprite->setTexture(m_frame1, true);
+            updateSpriteScale();
+        }
     }
 
     void update(
@@ -40,7 +67,7 @@ public:
     {
         if (m_points.size() >= 2)
         {
-            sf::Vector2f pos = m_body.getPosition();
+            sf::Vector2f pos = getPosition();
             sf::Vector2f target = m_points[m_next];
 
             sf::Vector2f d = target - pos;
@@ -53,17 +80,36 @@ public:
 
             if (len <= step)
             {
-                m_body.setPosition(target);
+                setPosition(target);
                 advance();
             }
             else if (len > 0.f)
             {
-                m_body.move(d / len * step);
+                setPosition(pos + d / len * step);
+            }
+
+            // Animation
+            m_animationTimer += dt;
+
+            if (m_animationTimer >= 0.2f)
+            {
+                m_animationTimer = 0.f;
+                m_currentFrame = 1 - m_currentFrame;
+
+                if (m_sprite)
+                {
+                    if (m_currentFrame == 0)
+                        m_sprite->setTexture(m_frame1, true);
+                    else
+                        m_sprite->setTexture(m_frame2, true);
+
+                    updateSpriteScale();
+                }
             }
         }
 
         bool touching =
-            m_body.getGlobalBounds()
+            getBounds()
             .findIntersection(playerBounds).has_value();
 
         if (touching && !m_touching)
@@ -76,7 +122,8 @@ public:
 
     void draw(sf::RenderWindow& window)
     {
-        window.draw(m_body);
+        if (m_sprite)
+            window.draw(*m_sprite);
     }
 
     bool consumeHit()
@@ -120,7 +167,57 @@ private:
         }
     }
 
-    sf::RectangleShape m_body;
+    sf::Vector2f getPosition() const
+    {
+        if (m_sprite)
+            return m_sprite->getPosition();
+
+        if (!m_points.empty())
+            return m_points[0];
+
+        return { 0.f, 0.f };
+    }
+
+    void setPosition(sf::Vector2f position)
+    {
+        if (m_sprite)
+            m_sprite->setPosition(position);
+    }
+
+    sf::FloatRect getBounds() const
+    {
+        if (m_sprite)
+            return m_sprite->getGlobalBounds();
+
+        return sf::FloatRect();
+    }
+
+    void updateSpriteScale()
+    {
+        if (!m_sprite)
+            return;
+
+        sf::Vector2u size = m_sprite->getTexture().getSize();
+
+        if (size.x == 0 || size.y == 0)
+            return;
+
+        float scaleX = 40.f / static_cast<float>(size.x);
+        float scaleY = 30.f / static_cast<float>(size.y);
+
+        m_sprite->setScale({ scaleX, scaleY });
+    }
+
+    sf::Texture m_frame1;
+    sf::Texture m_frame2;
+
+    bool m_frame1Loaded = false;
+    bool m_frame2Loaded = false;
+
+    std::optional<sf::Sprite> m_sprite;
+
+    float m_animationTimer = 0.f;
+    int m_currentFrame = 0;
 
     std::vector<sf::Vector2f> m_points;
 

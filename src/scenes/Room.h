@@ -262,9 +262,10 @@ public:
 
         player.draw(w);
 
-        sf::RectangleShape topBar({ 1280.f, 125.f });
-        topBar.setFillColor(sf::Color(15, 15, 25, 190));
-
+        // Bigger transparent top bar
+        sf::RectangleShape topBar({ 1280.f, 165.f });
+        topBar.setPosition({ 0.f, 0.f });
+        topBar.setFillColor(sf::Color(15, 15, 25, 145));
         w.draw(topBar);
 
         w.draw(title);
@@ -374,7 +375,7 @@ protected:
         sp.setPosition({
             x + (w - size.x * s) * 0.5f,
             y + (h - size.y * s) * 0.5f
-        });
+            });
         decor.push_back(sp);
     }
 
