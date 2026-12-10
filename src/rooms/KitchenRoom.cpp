@@ -1,3 +1,4 @@
+
 #include "KitchenRoom.h"
 
 KitchenRoom::KitchenRoom(GameState& s, const sf::Font& f)
@@ -7,8 +8,11 @@ KitchenRoom::KitchenRoom(GameState& s, const sf::Font& f)
 {
     setBackground("assets/backgrounds-scenes/kitchen.png");
 
-    addDoor(18.f, 415.f, 75.f, 185.f, SceneId::LivingRoom, "Living Room");
-    addDoor(1187.f, 415.f, 75.f, 185.f, SceneId::PotionRoom, "Potion Room");
+    addDoor(18.f, 415.f, 75.f, 185.f,
+        SceneId::LivingRoom, "Living Room");
+
+    addDoor(1187.f, 415.f, 75.f, 185.f,
+        SceneId::PotionRoom, "Potion Room");
 
     addPlatform(175.f, 390.f, 225.f);
 
@@ -16,8 +20,17 @@ KitchenRoom::KitchenRoom(GameState& s, const sf::Font& f)
     addBox(540.f, 525.f, 75.f, 75.f);
     addBox(860.f, 525.f, 75.f, 75.f);
 
-    addSpot(205.f, 315.f, 110.f, 75.f, 2, 3);
-    addSpot(205.f, 525.f, 110.f, 75.f, 3, 4);
+    // Ingredient 2: Cursed Eye - Sliding Puzzle
+    addSpot(205.f, 315.f, 70.f, 70.f, 2, 3);
+
+    // Ingredient 3: Finger - Connect Puzzle
+    addSpot(205.f, 525.f, 70.f, 70.f, 3, 4);
+
+    // Ingredient 5: Rosemary - Direct collection
+    addSpot(650.f, 450.f, 55.f, 55.f, 5, 0);
+
+    // Ingredient 6: Slime - Direct collection
+    addSpot(950.f, 450.f, 55.f, 55.f, 6, 0);
 }
 
 void KitchenRoom::updateWorld(float dt)
@@ -28,9 +41,13 @@ void KitchenRoom::updateWorld(float dt)
     if (damageCooldown > 0.f)
         damageCooldown -= dt;
 
-    bat.update(dt, player.getBounds(), player.isStealth(), solids);
+    bat.update(
+        dt,
+        player.getBounds(),
+        player.isStealth(),
+        solids
+    );
 
-    // Damage only when protection time has finished
     if (damageCooldown <= 0.f && bat.consumeHit())
     {
         if (state.hearts > 0)
@@ -39,9 +56,7 @@ void KitchenRoom::updateWorld(float dt)
         damageCooldown = 1.f;
 
         if (state.hearts <= 0)
-        {
             state.goTo(SceneId::GameOver);
-        }
     }
 }
 

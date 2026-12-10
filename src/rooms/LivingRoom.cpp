@@ -1,3 +1,4 @@
+
 #include "LivingRoom.h"
 
 LivingRoom::LivingRoom(GameState& s, const sf::Font& f)
@@ -24,11 +25,19 @@ LivingRoom::LivingRoom(GameState& s, const sf::Font& f)
     book.setOutlineThickness(2.f);
     book.setOutlineColor(sf::Color(240, 210, 120));
 
-    addSpot(720.f, 395.f, 40.f, 40.f, 0, 0);
+    // Ingredient 0: Aloe Vera - Sliding Puzzle
+    addSpot(720.f, 395.f, 55.f, 55.f, 0, 3);
+
+    // Ingredient 1: Crow Skull - Sliding Puzzle
     addSpot(955.f, 315.f, 70.f, 75.f, 1, 3);
+
+    // Ingredient 4: Horn - Direct collection
+    addSpot(600.f, 520.f, 55.f, 55.f, 4, 0);
 }
 
-void LivingRoom::handleEvent(const sf::Event& e, sf::RenderWindow& w)
+void LivingRoom::handleEvent(
+    const sf::Event& e,
+    sf::RenderWindow& w)
 {
     if (bookOpen)
     {
@@ -74,15 +83,18 @@ void LivingRoom::updateWorld(float dt)
     if (bookOpen || frozen)
         return;
 
-    // Update damage cooldown
     if (damageCooldown > 0.f)
         damageCooldown -= dt;
 
-    // Update enemies
-    parrot.update(dt, player.getBounds(), player.isStealth(), solids);
+    parrot.update(
+        dt,
+        player.getBounds(),
+        player.isStealth(),
+        solids
+    );
+
     spider.update(dt, player.getBounds());
 
-    // Check enemy hits only when cooldown finishes
     if (damageCooldown <= 0.f)
     {
         bool parrotHit = parrot.consumeHit();
@@ -93,14 +105,10 @@ void LivingRoom::updateWorld(float dt)
             if (state.hearts > 0)
                 state.hearts--;
 
-            // One second of protection
             damageCooldown = 1.f;
 
-            // Game Over only when all hearts are gone
             if (state.hearts <= 0)
-            {
                 state.goTo(SceneId::GameOver);
-            }
         }
     }
 }
@@ -120,8 +128,8 @@ void LivingRoom::draw(sf::RenderWindow& w)
     if (!bookOpen)
         return;
 
-    sf::RectangleShape panel({ 600.f, 400.f });
-    panel.setPosition({ 340.f, 120.f });
+    sf::RectangleShape panel({ 600.f, 470.f });
+    panel.setPosition({ 340.f, 80.f });
     panel.setFillColor(sf::Color(30, 20, 40));
     panel.setOutlineThickness(3.f);
     panel.setOutlineColor(sf::Color::White);
@@ -129,18 +137,19 @@ void LivingRoom::draw(sf::RenderWindow& w)
     w.draw(panel);
 
     sf::Text head(font, "Ingredients to find", 36);
-    head.setPosition({ 370.f, 140.f });
+    head.setPosition({ 370.f, 100.f });
     w.draw(head);
 
-    for (int i = 0; i < 4; i++)
+    for (int i = 0; i < 7; i++)
     {
-        std::string line = std::to_string(i + 1) + ". " + ingredientNames[i];
+        std::string line =
+            std::to_string(i + 1) + ". " + ingredientNames[i];
 
         if (state.ingredients[i])
             line += "  (found)";
 
-        sf::Text t(font, line, 30);
-        t.setPosition({ 370.f, 220.f + i * 50.f });
+        sf::Text t(font, line, 25);
+        t.setPosition({ 370.f, 165.f + i * 42.f });
 
         w.draw(t);
     }

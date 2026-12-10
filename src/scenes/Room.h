@@ -1,10 +1,15 @@
+
 #pragma once
 
 #include <algorithm>
+#include <array>
 #include <cstdint>
+#include <iostream>
 #include <memory>
 #include <string>
 #include <vector>
+
+#include <SFML/Graphics.hpp>
 
 #include "Scene.h"
 #include "../core/GameState.h"
@@ -18,7 +23,8 @@ class Room : public Scene {
 public:
 
     Room(GameState& s, const sf::Font& f,
-        const std::string& name, sf::Color bgColorInput,
+        const std::string& name,
+        sf::Color bgColorInput,
         sf::Color groundColor = sf::Color(95, 145, 70))
         : state(s),
         font(f),
@@ -41,6 +47,30 @@ public:
 
         solids.push_back(floor.getGlobalBounds());
         staticSolids.push_back(floor.getGlobalBounds());
+
+        // Load the seven ingredient images
+        const std::array<std::string, 7> paths = {
+            "assets/props/collectables/aloevera.png",
+            "assets/props/collectables/crow skull.png",
+            "assets/props/collectables/eye.png",
+            "assets/props/collectables/finger.png",
+            "assets/props/collectables/horn.png",
+            "assets/props/collectables/rosemary.png",
+            "assets/props/collectables/slime.png"
+        };
+
+        for (int i = 0; i < 7; i++)
+        {
+            if (ingredientTextures[i].loadFromFile(paths[i]))
+            {
+                ingredientTextureLoaded[i] = true;
+            }
+            else
+            {
+                std::cout << "Failed to load ingredient image: "
+                    << paths[i] << '\n';
+            }
+        }
     }
 
     void handleEvent(const sf::Event& e, sf::RenderWindow& w) override {
@@ -54,7 +84,8 @@ public:
             return;
         }
 
-        if (frozen) return;
+        if (frozen)
+            return;
 
         if (const auto* m = e.getIf<sf::Event::MouseButtonPressed>()) {
             if (m->button == sf::Mouse::Button::Left) {
@@ -86,9 +117,7 @@ public:
         rebuildSolids();
 
         if (!frozen) {
-
             player.update(dt, solids, platforms);
-
             isOnGround = player.isOnGround();
         }
 
@@ -113,15 +142,18 @@ public:
                 else if (activeSpot >= 0) {
 
                     const int ing = spots[activeSpot].ingredient;
-                    state.ingredientPuzzlesSolved[ing] = true;
 
-                    spots[activeSpot].shape.setOutlineColor(
-                        sf::Color(120, 240, 140));
-                    spots[activeSpot].shape.setOutlineThickness(3.f);
+                    if (ing >= 0 && ing < 7) {
+                        state.ingredientPuzzlesSolved[ing] = true;
+
+                        spots[activeSpot].shape.setOutlineColor(
+                            sf::Color(120, 240, 140));
+
+                        spots[activeSpot].shape.setOutlineThickness(3.f);
+                    }
                 }
 
                 else {
-
                     onPuzzleSolved();
                 }
             }
@@ -134,7 +166,6 @@ public:
                 activeDoor = -1;
 
                 frozen = false;
-
                 puzzleResolved = false;
 
                 if (pendingDoorTransition) {
@@ -154,9 +185,8 @@ public:
 
         w.clear(bgColor);
 
-        if (bg) {
+        if (bg)
             w.draw(*bg);
-        }
 
         w.draw(floor);
         w.draw(floorEdge);
@@ -170,13 +200,45 @@ public:
         for (const auto& b : pushables)
             b.draw(w);
 
-        for (int i = 0; i < doors.size(); i++) {
+        for (int i = 0; i < static_cast<int>(doors.size()); i++) {
             w.draw(doors[i].shape);
             w.draw(doors[i].label);
         }
 
-        for (int i = 0; i < spots.size(); i++) {
-            if (!state.ingredients[spots[i].ingredient]) {
+        // Draw ingredient images
+        for (int i = 0; i < static_cast<int>(spots.size()); i++) {
+
+            int index = spots[i].ingredient;
+
+            if (index < 0 || index >= 7)
+                continue;
+
+            if (state.ingredients[index])
+                continue;
+
+            if (ingredientTextureLoaded[index]) {
+
+                sf::Sprite sprite(ingredientTextures[index]);
+
+                sprite.setPosition(spots[i].shape.getPosition());
+
+                sf::Vector2u textureSize =
+                    ingredientTextures[index].getSize();
+
+                sf::Vector2f spotSize =
+                    spots[i].shape.getSize();
+
+                if (textureSize.x > 0 && textureSize.y > 0) {
+
+                    sprite.setScale({
+                        spotSize.x / static_cast<float>(textureSize.x),
+                        spotSize.y / static_cast<float>(textureSize.y)
+                        });
+                }
+
+                w.draw(sprite);
+            }
+            else {
                 w.draw(spots[i].shape);
             }
         }
@@ -208,12 +270,21 @@ public:
 protected:
 
     static sf::Color lighten(sf::Color c, int amount) {
+
         auto bump = [amount](std::uint8_t v) {
             int n = static_cast<int>(v) + amount;
-            return static_cast<std::uint8_t>(n > 255 ? 255 : n);
+
+            return static_cast<std::uint8_t>(
+                n > 255 ? 255 : n
+                );
             };
 
-        return sf::Color(bump(c.r), bump(c.g), bump(c.b), c.a);
+        return sf::Color(
+            bump(c.r),
+            bump(c.g),
+            bump(c.b),
+            c.a
+        );
     }
 
     struct Spot {
@@ -239,19 +310,19 @@ protected:
 
         bg = std::make_unique<sf::Sprite>(bgTex);
 
-        float w = (float)bgTex.getSize().x;
-        float h = (float)bgTex.getSize().y;
+        float width = static_cast<float>(bgTex.getSize().x);
+        float height = static_cast<float>(bgTex.getSize().y);
 
-        float sx = 1280.f / w;
-        float sy = 720.f / h;
+        float sx = 1280.f / width;
+        float sy = 720.f / height;
 
         float scale = sx < sy ? sx : sy;
 
         bg->setScale({ scale, scale });
 
         bg->setPosition({
-            (1280.f - w * scale) / 2.f,
-            (720.f - h * scale) / 2.f
+            (1280.f - width * scale) / 2.f,
+            (720.f - height * scale) / 2.f
             });
     }
 
@@ -267,7 +338,10 @@ protected:
 
         boxShapes.push_back(r);
 
-        staticSolids.push_back(sf::FloatRect(r.getPosition(), r.getSize()));
+        staticSolids.push_back(
+            sf::FloatRect(r.getPosition(), r.getSize())
+        );
+
         rebuildSolids();
     }
 
@@ -284,12 +358,16 @@ protected:
 
         platformShapes.push_back(r);
 
-        platforms.push_back(sf::FloatRect(r.getPosition(), r.getSize()));
+        platforms.push_back(
+            sf::FloatRect(r.getPosition(), r.getSize())
+        );
     }
 
     void addPushableBox(float x, float y, float width, float height) {
 
-        pushables.push_back(PushableBox(x, y, width, height));
+        pushables.push_back(
+            PushableBox(x, y, width, height)
+        );
 
         rebuildSolids();
     }
@@ -330,28 +408,42 @@ protected:
             sf::FloatRect bb = pushables[i].getBounds();
 
             float overlapY =
-                std::min(pb.position.y + pb.size.y, bb.position.y + bb.size.y) -
-                std::max(pb.position.y, bb.position.y);
+                std::min(
+                    pb.position.y + pb.size.y,
+                    bb.position.y + bb.size.y
+                ) -
+                std::max(
+                    pb.position.y,
+                    bb.position.y
+                );
 
             if (overlapY < 20.f)
                 continue;
 
             float playerLeft = pb.position.x;
             float playerRight = playerLeft + pb.size.x;
+
             float boxLeft = bb.position.x;
             float boxRight = boxLeft + bb.size.x;
 
             bool touching = false;
 
             if (dir > 0.f)
-                touching = playerRight >= boxLeft - 6.f && playerRight <= boxLeft + 12.f;
+                touching = playerRight >= boxLeft - 6.f &&
+                playerRight <= boxLeft + 12.f;
             else
-                touching = playerLeft <= boxRight + 6.f && playerLeft >= boxRight - 12.f;
+                touching = playerLeft <= boxRight + 6.f &&
+                playerLeft >= boxRight - 12.f;
 
             if (!touching)
                 continue;
 
-            pushables[i].moveBox(dir * 165.f * dt, staticSolids, pushables, 1280.f);
+            pushables[i].moveBox(
+                dir * 165.f * dt,
+                staticSolids,
+                pushables,
+                1280.f
+            );
 
             break;
         }
@@ -387,6 +479,9 @@ protected:
 
     void addSpot(float x, float y, float width, float height,
         int ingredient, int grid) {
+
+        if (ingredient < 0 || ingredient >= 7)
+            return;
 
         Spot sp;
 
@@ -428,17 +523,20 @@ protected:
             }
         );
 
-        return expanded.findIntersection(player.getBounds()).has_value();
+        return expanded.findIntersection(
+            player.getBounds()
+        ).has_value();
     }
 
     bool interactDoors() {
 
-        for (int i = 0; i < doors.size(); i++) {
+        for (int i = 0; i < static_cast<int>(doors.size()); i++) {
 
             if (!near(doors[i].shape))
                 continue;
 
-            if (doors[i].requiresPuzzle && !doors[i].puzzleSolved) {
+            if (doors[i].requiresPuzzle &&
+                !doors[i].puzzleSolved) {
 
                 puzzle = std::make_unique<SlidingPuzzle>(font, 3);
 
@@ -460,22 +558,29 @@ protected:
 
     void interactSpots() {
 
-        for (int i = 0; i < spots.size(); i++) {
+        for (int i = 0; i < static_cast<int>(spots.size()); i++) {
 
-            if (state.ingredients[spots[i].ingredient] ||
+            int ingredient = spots[i].ingredient;
+
+            if (ingredient < 0 || ingredient >= 7)
+                continue;
+
+            if (state.ingredients[ingredient] ||
                 !near(spots[i].shape))
                 continue;
 
             if (!state.bookOpened)
                 return;
 
+            // Direct collection for grid 0
             if (spots[i].grid == 0 ||
-                state.ingredientPuzzlesSolved[spots[i].ingredient]) {
+                state.ingredientPuzzlesSolved[ingredient]) {
 
-                state.ingredients[spots[i].ingredient] = true;
+                state.ingredients[ingredient] = true;
             }
             else if (player.isOnGround()) {
 
+                // Fourth ingredient uses ConnectPuzzle
                 if (spots[i].grid == 4) {
 
                     puzzle = std::make_unique<ConnectPuzzle>(font);
@@ -518,7 +623,7 @@ protected:
 
     virtual std::string prompt() const {
 
-        for (int i = 0; i < doors.size(); i++) {
+        for (int i = 0; i < static_cast<int>(doors.size()); i++) {
 
             if (near(doors[i].shape)) {
 
@@ -533,9 +638,14 @@ protected:
             }
         }
 
-        for (int i = 0; i < spots.size(); i++) {
+        for (int i = 0; i < static_cast<int>(spots.size()); i++) {
 
-            if (state.ingredients[spots[i].ingredient] ||
+            int ingredient = spots[i].ingredient;
+
+            if (ingredient < 0 || ingredient >= 7)
+                continue;
+
+            if (state.ingredients[ingredient] ||
                 !near(spots[i].shape))
                 continue;
 
@@ -543,7 +653,7 @@ protected:
                 return "Read the book first!";
 
             if (spots[i].grid == 0 ||
-                state.ingredientPuzzlesSolved[spots[i].ingredient])
+                state.ingredientPuzzlesSolved[ingredient])
                 return "Press E to collect ingredient";
 
             if (!player.isOnGround())
@@ -567,6 +677,13 @@ protected:
 
     sf::Texture bgTex;
     std::unique_ptr<sf::Sprite> bg;
+
+    // Ingredient textures must stay alive while sprites use them
+    std::array<sf::Texture, 7> ingredientTextures;
+
+    bool ingredientTextureLoaded[7] = {
+        false, false, false, false, false, false, false
+    };
 
     sf::RectangleShape floor;
     sf::RectangleShape floorEdge;
