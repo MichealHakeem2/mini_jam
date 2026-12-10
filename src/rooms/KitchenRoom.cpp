@@ -8,7 +8,6 @@ KitchenRoom::KitchenRoom(GameState& s, const sf::Font& f)
 {
     setBackground("assets/backgrounds-scenes/kitchen.png");
 
-    addPropFit("assets/props/kitchen/vent.png", 780.f, 80.f, 270.f, 225.f);
     addPropFit("assets/props/kitchen/shelf.png", 800.f, 240.f, 230.f, 45.f);
     addPropFit("assets/props/kitchen/mouse door in kitchen.png", 0.f, 415.f, 105.f, 235.f);
 
@@ -28,8 +27,9 @@ KitchenRoom::KitchenRoom(GameState& s, const sf::Font& f)
     addDoor(0.f, 465.f, 105.f, 185.f,
         SceneId::LivingRoom, "Living Room");
 
-    addDoor(1187.f, 465.f, 75.f, 185.f,
-        SceneId::PotionRoom, "Potion Room");
+    addDoor(780.f, 80.f, 270.f, 225.f,
+        SceneId::PotionRoom, "Potion Room",
+        false, "assets/props/kitchen/vent.png");
 
     addPlatform(0.f, 420.f, 1280.f, 16.f);
 

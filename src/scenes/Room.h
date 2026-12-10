@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <iostream>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -215,8 +216,12 @@ public:
         for (const auto& b : pushables)
             b.draw(w);
 
-        for (const auto& d : doors)
-            w.draw(d.shape);
+        for (const auto& d : doors) {
+            if (d.sprite)
+                w.draw(*d.sprite);
+            else
+                w.draw(d.shape);
+        }
 
         // Draw ingredient images
         for (int i = 0; i < static_cast<int>(spots.size()); i++) {
@@ -319,6 +324,8 @@ protected:
 
         bool requiresPuzzle = false;
         bool puzzleSolved = false;
+
+        std::optional<sf::Sprite> sprite;
     };
 
     void setBackground(const std::string& path) {
@@ -526,7 +533,8 @@ protected:
 
     void addDoor(float x, float y, float width, float height,
         SceneId targetScene, const std::string& text,
-        bool needsPuzzle = false) {
+        bool needsPuzzle = false,
+        const std::string& texPath = "") {
 
         sf::RectangleShape r({ width, height });
 
@@ -550,6 +558,24 @@ protected:
             needsPuzzle,
             false
             });
+
+        if (!texPath.empty()) {
+            const sf::Texture* tex = AssetManager::get(texPath);
+            if (tex != nullptr) {
+                sf::Vector2u sz = tex->getSize();
+                float s = std::min(
+                    width / static_cast<float>(sz.x),
+                    height / static_cast<float>(sz.y));
+
+                sf::Sprite sp(*tex);
+                sp.setScale({ s, s });
+                sp.setPosition({
+                    x + (width - sz.x * s) * 0.5f,
+                    y + (height - sz.y * s) * 0.5f
+                    });
+                doors.back().sprite = sp;
+            }
+        }
     }
 
     void addSpot(float x, float y, float width, float height,
