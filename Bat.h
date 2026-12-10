@@ -1,6 +1,6 @@
 
 #pragma once
-
+#include <iostream>
 #include <SFML/Graphics.hpp>
 #include <optional>
 #include <vector>
@@ -28,21 +28,28 @@ public:
         m_cone.range = 160.f;
         m_cone.fovDeg = 55.f;
 
-        if (const sf::Texture* t =
-            AssetManager::get("assets/enemies/bat awake.png"))
+        // Wing spread frame
+        m_frame1Loaded = m_frame1.loadFromFile(
+            "assets/enemies/bat awake.png"
+        );
+
+        // Wing folded frame
+        m_frame2Loaded = m_frame2.loadFromFile(
+            "assets/enemies/bat sleeping.png"
+        );
+
+        if (m_frame1Loaded && m_frame2Loaded)
         {
-            sf::Vector2u sz = t->getSize();
+            m_sprite.emplace(m_frame1);
+            setupSprite();
+        }
+        else
+        {
+            if (!m_frame1Loaded)
+                std::cout << "Failed to load bat awake.png\n";
 
-            float s = 42.f / static_cast<float>(sz.y);
-
-            m_sprite.emplace(*t);
-
-            m_sprite->setScale({ s, s });
-
-            m_sprite->setOrigin({
-                sz.x * 0.5f,
-                sz.y * 0.5f
-                });
+            if (!m_frame2Loaded)
+                std::cout << "Failed to load bat sleeping.png\n";
         }
 
         reset();
@@ -52,11 +59,20 @@ public:
     {
         m_time = 0.f;
 
+        m_animationTimer = 0.f;
+        m_currentFrame = 0;
+
         m_body.setPosition(m_startPos);
 
         m_alert.reset();
 
         m_hitReported = false;
+
+        if (m_sprite && m_frame1Loaded)
+        {
+            m_sprite->setTexture(m_frame1, true);
+            setupSprite();
+        }
 
         syncCone();
     }
@@ -68,6 +84,7 @@ public:
         const std::vector<sf::FloatRect>& solids
     )
     {
+        // Flying movement
         m_time += dt;
 
         float yOffset =
@@ -78,6 +95,26 @@ public:
             m_startPos.x,
             m_startPos.y + yOffset
             });
+
+        // Wing animation
+        if (m_frame1Loaded && m_frame2Loaded)
+        {
+            m_animationTimer += dt;
+
+            if (m_animationTimer >= 0.15f)
+            {
+                m_animationTimer = 0.f;
+
+                m_currentFrame = 1 - m_currentFrame;
+
+                if (m_currentFrame == 0)
+                    m_sprite->setTexture(m_frame1, true);
+                else
+                    m_sprite->setTexture(m_frame2, true);
+
+                setupSprite();
+            }
+        }
 
         syncCone();
 
@@ -162,6 +199,26 @@ public:
 
 private:
 
+    void setupSprite()
+    {
+        if (!m_sprite)
+            return;
+
+        sf::Vector2u sz = m_sprite->getTexture().getSize();
+
+        if (sz.x == 0 || sz.y == 0)
+            return;
+
+        float scale = 55.f / static_cast<float>(sz.y);
+
+        m_sprite->setScale({ scale, scale });
+
+        m_sprite->setOrigin({
+            sz.x * 0.5f,
+            sz.y * 0.5f
+            });
+    }
+
     void syncCone()
     {
         m_cone.origin = m_body.getPosition();
@@ -170,7 +227,16 @@ private:
 
     sf::RectangleShape m_body;
 
+    sf::Texture m_frame1;
+    sf::Texture m_frame2;
+
+    bool m_frame1Loaded = false;
+    bool m_frame2Loaded = false;
+
     std::optional<sf::Sprite> m_sprite;
+
+    int m_currentFrame = 0;
+    float m_animationTimer = 0.f;
 
     vis::VisionCone m_cone;
     vis::AlertTimer m_alert;
