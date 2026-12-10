@@ -8,14 +8,14 @@ KitchenRoom::KitchenRoom(GameState& s, const sf::Font& f)
 {
     setBackground("assets/backgrounds-scenes/kitchen.png");
 
-    addPropFit("assets/props/kitchen/vent.png", 890.f, 50.f, 270.f, 225.f);
-    addPropFit("assets/props/kitchen/shelf.png", 920.f, 200.f, 230.f, 45.f);
+    addPropFit("assets/props/kitchen/vent.png", 780.f, 80.f, 270.f, 225.f);
+    addPropFit("assets/props/kitchen/shelf.png", 800.f, 240.f, 230.f, 45.f);
     addPropFit("assets/props/kitchen/mouse door in kitchen.png", 0.f, 370.f, 105.f, 235.f);
 
-    addPropFit("assets/props/kitchen/pot.png", 780.f, 310.f, 190.f, 85.f);
-    potHitbox = sf::FloatRect({ 745.f, 315.f }, { 200.f, 80.f });
+    addPropFit("assets/props/kitchen/pot.png", 700.f, 335.f, 190.f, 85.f);
+    potHitbox = sf::FloatRect({ 775.f, 320.f }, { 200.f, 78.f });
     addPushableImage("assets/props/kitchen/match box.png",
-        300.f, 320.f, 100.f, 80.f);
+        300.f, 340.f, 100.f, 80.f);
     addPropFit("assets/props/kitchen/drawer knob.png", 470.f, 495.f, 95.f, 26.f);
 
     addAnimatedProp({
@@ -23,7 +23,7 @@ KitchenRoom::KitchenRoom(GameState& s, const sf::Font& f)
         "assets/props/kitchen/fire/2.png",
         "assets/props/kitchen/fire/3.png",
         "assets/props/kitchen/fire/4.png"
-    }, 790.f, 350.f, 180.f, 55.f, 10.f);
+    }, 710.f, 385.f, 180.f, 55.f, 10.f);
 
     addDoor(0.f, 415.f, 105.f, 185.f,
         SceneId::LivingRoom, "Living Room");
@@ -31,26 +31,25 @@ KitchenRoom::KitchenRoom(GameState& s, const sf::Font& f)
     addDoor(1187.f, 415.f, 75.f, 185.f,
         SceneId::PotionRoom, "Potion Room");
 
-    addPlatform(0.f, 400.f, 1280.f, 16.f,
-        sf::Color(70, 150, 140, 230));
+    addPlatform(0.f, 420.f, 1280.f, 16.f);
 
     // The shelf itself is standable
-    addPlatform(900.f, 200.f, 230.f, 12.f);
+    addPlatform(780.f, 240.f, 230.f, 12.f);
 
     addPushableBox(320.f, 525.f, 75.f, 75.f);
     addBox(540.f, 525.f, 75.f, 75.f);
 
     // Ingredient 2: Cursed Eye - Sliding Puzzle
-    addSpot(205.f, 330.f, 70.f, 70.f, 2, 3);
+    addSpot(160.f, 350.f, 70.f, 70.f, 2, 3);
 
     // Ingredient 3: Finger - Connect Puzzle
     addSpot(205.f, 525.f, 70.f, 70.f, 3, 4);
 
     // Ingredient 5: Rosemary - Direct collection
-    addSpot(800.f, 125.f, 55.f, 55.f, 5, 0);
+    addSpot(650.f, 135.f, 100.f, 100.f, 5, 0);
 
     // Ingredient 6: Slime - Direct collection
-    addSpot(500.f, 345.f, 55.f, 55.f, 6, 0);
+    addSpot(500.f, 360.f, 55.f, 55.f, 6, 0);
 }
 
 void KitchenRoom::updateWorld(float dt)
