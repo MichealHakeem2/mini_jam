@@ -54,7 +54,7 @@ public:
     {
         syncCone();
 
-        bool seeing = !playerCrouching && m_cone.canSee(playerBounds, solids);
+        bool seeing = m_cone.canSee(playerBounds, solids);
 
         if (!m_alert.active() && !m_alert.triggered)
         {
@@ -81,7 +81,7 @@ public:
 
         syncCone();
 
-        seeing = !playerCrouching && m_cone.canSee(playerBounds, solids);
+        seeing = m_cone.canSee(playerBounds, solids);
 
         m_alert.update(dt, seeing);
     }
@@ -121,8 +121,10 @@ public:
                 45.f * m_alert.progress(),
                 6.f
                 });
+
             progress.setPosition(background.getPosition());
             progress.setFillColor(sf::Color::Red);
+
             window.draw(background);
             window.draw(progress);
         }
@@ -133,7 +135,6 @@ public:
         if (m_alert.triggered)
         {
             m_alert.reset();
-
             return true;
         }
 

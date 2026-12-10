@@ -36,6 +36,7 @@ public:
 
         m_initialState =
             startsAsleep ? State::Asleep : State::Awake;
+
         m_state = m_initialState;
 
         m_stateTimer = 0.f;
@@ -57,6 +58,7 @@ public:
     void reset()
     {
         m_body.setPosition(m_startPos);
+
         m_direction = -1.f;
         m_facingDeg = 180.f;
 
@@ -64,8 +66,7 @@ public:
 
         m_stateTimer = 0.f;
 
-        m_state =
-            m_initialState;
+        m_state = m_initialState;
 
         updateBodyColor();
         syncCone();
@@ -82,7 +83,10 @@ public:
 
         if (m_state == State::Awake)
         {
-            float newX = m_body.getPosition().x + m_direction * m_speed * dt;
+            float newX =
+                m_body.getPosition().x +
+                m_direction * m_speed * dt;
+
             if (newX >= m_rightX)
             {
                 newX = m_rightX;
@@ -93,8 +97,14 @@ public:
                 newX = m_leftX;
                 m_direction = 1.f;
             }
-            m_body.setPosition({ newX, m_startPos.y });
-            m_facingDeg = (m_direction > 0.f) ? 0.f : 180.f;
+
+            m_body.setPosition({
+                newX,
+                m_startPos.y
+                });
+
+            m_facingDeg =
+                (m_direction > 0.f) ? 0.f : 180.f;
 
             if (m_stateTimer >= m_awakeDuration)
             {
@@ -125,7 +135,7 @@ public:
 
         if (m_state == State::Awake)
         {
-            seeing = !playerCrouching && m_cone.canSee(
+            seeing = m_cone.canSee(
                 playerBounds,
                 solids
             );
@@ -177,7 +187,6 @@ public:
                 });
 
             progress.setPosition(background.getPosition());
-
             progress.setFillColor(sf::Color::Red);
 
             window.draw(background);
@@ -289,8 +298,10 @@ private:
     float m_asleepDuration = 8.f;
 
     sf::Vector2f m_startPos{ 0.f, 0.f };
+
     float m_leftX = 480.f;
     float m_rightX = 1180.f;
+
     float m_speed = 115.f;
     float m_direction = -1.f;
 

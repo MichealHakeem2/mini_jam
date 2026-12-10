@@ -35,7 +35,8 @@ public:
 
     void update(
         float dt,
-        const sf::FloatRect& playerBounds)
+        const sf::FloatRect& playerBounds
+    )
     {
         if (m_points.size() >= 2)
         {
@@ -45,7 +46,8 @@ public:
             sf::Vector2f d = target - pos;
 
             float len = std::sqrt(
-                d.x * d.x + d.y * d.y);
+                d.x * d.x + d.y * d.y
+            );
 
             float step = m_speed * dt;
 
@@ -95,7 +97,9 @@ private:
         if (m_forward)
         {
             if (m_next + 1 < m_points.size())
+            {
                 ++m_next;
+            }
             else
             {
                 m_forward = false;
@@ -105,7 +109,9 @@ private:
         else
         {
             if (m_next > 0)
+            {
                 --m_next;
+            }
             else
             {
                 m_forward = true;
