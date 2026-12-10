@@ -14,6 +14,7 @@ protected:
 
 private:
     Bat bat;
+    sf::FloatRect potHitbox{};
 
     float damageCooldown = 0.f;
 };

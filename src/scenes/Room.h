@@ -433,6 +433,18 @@ protected:
 
         rebuildSolids();
     }
+    void addPushableImage(const std::string& path, float x, float y, float width, float height) {
+
+        const sf::Texture* t = AssetManager::get(path);
+        if (!t)
+            return;
+
+        PushableBox box(x, y, width, height);
+        box.setTexture(t);
+        pushables.push_back(std::move(box));
+
+        rebuildSolids();
+    }
 
     void rebuildSolids() {
 

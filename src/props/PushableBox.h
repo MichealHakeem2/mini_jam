@@ -20,8 +20,27 @@ public:
         return sf::FloatRect(shape.getPosition(), shape.getSize());
     }
 
+    void setTexture(const sf::Texture* t)
+    {
+        tex = t;
+    }
+
     void draw(sf::RenderWindow& window) const
     {
+        if (tex != nullptr)
+        {
+            sf::Sprite s(*tex);
+            sf::FloatRect b = getBounds();
+            sf::Vector2u ts = tex->getSize();
+            s.setPosition(b.position);
+            s.setScale({
+                b.size.x / static_cast<float>(ts.x),
+                b.size.y / static_cast<float>(ts.y)
+            });
+            window.draw(s);
+            return;
+        }
+
         window.draw(shape);
 
         sf::FloatRect b = getBounds();
@@ -125,4 +144,5 @@ private:
     }
 
     sf::RectangleShape shape;
+    const sf::Texture* tex = nullptr;
 };
