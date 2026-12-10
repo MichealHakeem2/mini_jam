@@ -1,4 +1,3 @@
-
 #include "LivingRoom.h"
 
 LivingRoom::LivingRoom(GameState& s, const sf::Font& f)
@@ -17,7 +16,6 @@ LivingRoom::LivingRoom(GameState& s, const sf::Font& f)
     addBox(420.f, 525.f, 75.f, 75.f);
 
     addPlatform(530.f, 435.f, 265.f);
-
     addPlatform(880.f, 390.f, 215.f);
 
     book.setSize({ 64.f, 50.f });
@@ -74,20 +72,43 @@ std::string LivingRoom::prompt() const
 void LivingRoom::updateWorld(float dt)
 {
     if (bookOpen || frozen)
-        return; 
+        return;
 
+    // Update damage cooldown
+    if (damageCooldown > 0.f)
+        damageCooldown -= dt;
+
+    // Update enemies
     parrot.update(dt, player.getBounds(), player.isStealth(), solids);
     spider.update(dt, player.getBounds());
 
-    if (parrot.caughtPlayer() || spider.consumeHit())
+    // Check enemy hits only when cooldown finishes
+    if (damageCooldown <= 0.f)
     {
-        state.goTo(SceneId::GameOver);
+        bool parrotHit = parrot.consumeHit();
+        bool spiderHit = spider.consumeHit();
+
+        if (parrotHit || spiderHit)
+        {
+            if (state.hearts > 0)
+                state.hearts--;
+
+            // One second of protection
+            damageCooldown = 1.f;
+
+            // Game Over only when all hearts are gone
+            if (state.hearts <= 0)
+            {
+                state.goTo(SceneId::GameOver);
+            }
+        }
     }
 }
 
 void LivingRoom::drawWorld(sf::RenderWindow& w)
 {
     w.draw(book);
+
     parrot.draw(w, solids);
     spider.draw(w);
 }

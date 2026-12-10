@@ -91,17 +91,6 @@ public:
             player.update(dt, solids, platforms);
 
             isOnGround = player.isOnGround();
-
-            if (player.consumeFallDamage()) {
-
-                if (state.hearts > 0)
-                    state.hearts--;
-
-                if (state.hearts <= 0) {
-                    state.goTo(SceneId::GameOver);
-                    return;
-                }
-            }
         }
 
         updateWorld(dt);
@@ -223,7 +212,8 @@ protected:
         auto bump = [amount](std::uint8_t v) {
             int n = static_cast<int>(v) + amount;
             return static_cast<std::uint8_t>(n > 255 ? 255 : n);
-        };
+            };
+
         return sf::Color(bump(c.r), bump(c.g), bump(c.b), c.a);
     }
 

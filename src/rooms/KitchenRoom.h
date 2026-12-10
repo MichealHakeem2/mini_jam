@@ -12,4 +12,6 @@ protected:
 
 private:
     Bat bat;
+
+    float damageCooldown = 0.f;
 };

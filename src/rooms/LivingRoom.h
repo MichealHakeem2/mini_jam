@@ -7,6 +7,7 @@
 class LivingRoom : public Room {
 public:
     LivingRoom(GameState& s, const Font& f);
+
     void handleEvent(const Event& e, RenderWindow& w) override;
     void draw(RenderWindow& w) override;
     bool wantsMouse() const override;
@@ -20,7 +21,10 @@ protected:
 private:
     RectangleShape book;
     bool bookOpen = false;
+
     Button closeButton;
     Parrot parrot;
     Spider spider;
+
+    float damageCooldown = 0.f;
 };

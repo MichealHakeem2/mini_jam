@@ -1,3 +1,4 @@
+
 #pragma once
 #include <SFML/Graphics.hpp>
 #include <vector>
@@ -20,25 +21,22 @@ private:
     bool isGrounded = false;
     bool crouching = false;
 
-    bool falling = false;
-    float fallStartY = 0.0f;
-    bool fallDamagePending = false;
-    float safeDropHeight = 190.0f;
-
 public:
     Player(sf::Vector2f startPosition);
 
     void reset(sf::Vector2f startPosition);
+
     void update(
         float deltaTime,
         const std::vector<sf::FloatRect>& solids,
         const std::vector<sf::FloatRect>& platforms
     );
+
     void draw(sf::RenderWindow& window);
 
     sf::FloatRect getBounds() const;
     sf::Vector2f getCenter() const;
+
     bool isOnGround() const { return isGrounded; }
     bool isStealth() const { return crouching; }
-    bool consumeFallDamage();
 };
