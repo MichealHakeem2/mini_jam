@@ -21,6 +21,8 @@ private:
 
     bool isGrounded = false;
     bool crouching = false;
+    bool standingOnPlatform = false;
+    float dropTimer = 0.0f;
 
     // ===== Sprite / animation =====
     sf::Texture idleTex;

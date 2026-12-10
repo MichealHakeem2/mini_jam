@@ -28,7 +28,8 @@ void Player::reset(sf::Vector2f startPosition)
     velocity = { 0.0f, 0.0f };
     isGrounded = false;
     crouching = false;
-
+    standingOnPlatform = false;
+    dropTimer = 0.0f;
     facingRight = true;
     animTimer = 0.0f;
     animFrame = 0;
@@ -154,6 +155,17 @@ void Player::update(
     }
 
     {
+        if (dropTimer > 0.0f)
+            dropTimer -= deltaTime;
+
+        if (downHeld && isGrounded && standingOnPlatform)
+        {
+            dropTimer = 0.25f;
+            isGrounded = false;
+            standingOnPlatform = false;
+            velocity.y = 60.f;
+        }
+
         const bool jumpPressed =
             sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Space) ||
             upHeld;
@@ -190,6 +202,7 @@ void Player::update(
                     currentBottom = solid.position.y;
                     velocity.y = 0.0f;
                     isGrounded = true;
+                    standingOnPlatform = false;
                 }
                 else
                 {
@@ -203,7 +216,7 @@ void Player::update(
             }
         }
 
-        if (velocity.y >= 0.0f)
+        if (velocity.y >= 0.0f && dropTimer <= 0.0f)
         {
             sf::FloatRect bounds = getBounds();
 
@@ -228,6 +241,7 @@ void Player::update(
 
                     velocity.y = 0.0f;
                     isGrounded = true;
+                    standingOnPlatform = true;
                     break;
                 }
             }

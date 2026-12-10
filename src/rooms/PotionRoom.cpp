@@ -8,28 +8,28 @@ PotionRoom::PotionRoom(GameState& s, const sf::Font& f)
 {
     setBackground("assets/backgrounds-scenes/potion room bg empty.png");
 
-    addPropFit("assets/props/potion room/stairs.png", 30.f, 70.f, 240.f, 530.f);
-    addPropFit("assets/props/potion room/barrel.png", 290.f, 355.f, 250.f, 245.f);
-    addPropFit("assets/props/potion room/shef.png", 560.f, 160.f, 280.f, 55.f);
-    addPropFit("assets/props/potion room/vent potion room.png", 710.f, 160.f, 245.f, 280.f);
-    addPropFit("assets/props/potion room/ladel holder.png", 1040.f, 110.f, 220.f, 420.f);
+    addPropFit("assets/props/potion room/vent potion room.png", 105.f, 55.f, 190.f, 215.f);
+    addPropFit("assets/props/potion room/shef.png", 150.f, 320.f, 240.f, 55.f);
+    addPropFit("assets/props/potion room/barrel.png", 160.f, 390.f, 230.f, 210.f);
+    addPropFit("assets/props/potion room/ladel holder.png", 430.f, 235.f, 190.f, 365.f);
+    addPropFit("assets/props/potion room/stairs.png", 1030.f, 40.f, 220.f, 560.f);
 
-    addPropFit("assets/props/potion room/cauldron no fire.png", 520.f, 360.f, 200.f, 240.f);
+    addPropFit("assets/props/potion room/cauldron no fire.png", 545.f, 345.f, 220.f, 255.f);
 
     addAnimatedProp({
         "assets/props/potion room/fire/1.png",
         "assets/props/potion room/fire/2.png",
         "assets/props/potion room/fire/3.png",
         "assets/props/potion room/fire/4.png"
-    }, 570.f, 385.f, 100.f, 42.f, 10.f);
+    }, 605.f, 360.f, 125.f, 52.f, 10.f);
 
     addDoor(18.f, 415.f, 75.f, 185.f, SceneId::Kitchen, "Kitchen");
 
-    addBox(340.f, 525.f, 75.f, 75.f);
-    addBox(760.f, 525.f, 75.f, 75.f);
+    addBox(850.f, 525.f, 75.f, 75.f);
+    addBox(945.f, 525.f, 75.f, 75.f);
 
-    cauldron.setSize({ 200.f, 240.f });
-    cauldron.setPosition({ 520.f, 360.f });
+    cauldron.setSize({ 220.f, 250.f });
+    cauldron.setPosition({ 545.f, 350.f });
     cauldron.setFillColor(sf::Color(50, 130, 90, 0));
     cauldron.setOutlineThickness(0.f);
 
