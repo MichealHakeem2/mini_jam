@@ -23,6 +23,10 @@ private:
     static constexpr int CardCount = 9;
     static constexpr int SlotCount = 3;
 
+    // Seconds to wait after solving before the puzzle closes itself.
+    // Set to 0.f to close instantly.
+    static constexpr float kAutoCloseDelay = 1.2f;
+
     void loadTextures();
     void setupGeometry();
 
@@ -77,4 +81,5 @@ private:
 
     bool solved = false;
     bool closed = false;
+    float solvedTimer = 0.f;
 };
