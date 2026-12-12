@@ -160,6 +160,7 @@ public:
 
                     if (ing >= 0 && ing < 7) {
                         state.ingredientPuzzlesSolved[ing] = true;
+                        state.ingredients[ing] = true;
                     }
                 }
 

@@ -1,4 +1,5 @@
 #pragma once
+#include <optional>
 #include "Scene.h"
 #include "../core/GameState.h"
 #include "../ui/Button.h"
@@ -13,5 +14,10 @@ public:
 private:
     GameState& state;
     sf::Text text;
-    Button back;
+    Button skip;
+    std::optional<sf::Sprite> bg;
+    float elapsed = 0.f;
+    bool done = false;
+
+    void goToMenu();
 };

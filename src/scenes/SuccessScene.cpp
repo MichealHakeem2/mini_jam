@@ -3,7 +3,7 @@
 #include "../core/AssetManager.h"
 
 SuccessScene::SuccessScene(GameState& s, const sf::Font& f)
-    : state(s), text(f, "", 56), next(f, "Next", { 540.f, 400.f }, { 200.f, 55.f })
+    : state(s), text(f, "", 56), next(f, "Next", { 540.f, 540.f }, { 200.f, 55.f })
 {
     text.setPosition({ 100.f, 150.f });
 

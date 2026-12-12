@@ -1,10 +1,16 @@
 #include <SFML/Graphics.hpp>
 #include <optional>
+#include <windows.h>
+#include <filesystem>
 #include "core/GameState.h"
 #include "scenes/SceneManager.h"
-        
+
 int main()
 {
+    wchar_t exePath[MAX_PATH];
+    if (GetModuleFileNameW(nullptr, exePath, MAX_PATH) > 0)
+        std::filesystem::current_path(std::filesystem::path(exePath).parent_path());
+
     sf::RenderWindow window(sf::VideoMode({ 1280, 720 }), "Cat Witch Game");
     window.setFramerateLimit(60);
 
