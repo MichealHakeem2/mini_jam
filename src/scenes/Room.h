@@ -22,6 +22,7 @@
 #include "../MemoryPuzzle.h"
 #include "../props/PushableBox.h"
 #include "../../Player.h"
+#include "../MazePuzzle.h"
 
 // Spot "grid" codes:
 //   0  = direct collection (press E)
@@ -705,6 +706,11 @@ protected:
 
                     // Connect puzzle
                     puzzle = std::make_unique<ConnectPuzzle>(font);
+                }
+                else if (spots[i].grid == 7) {
+
+                    // Maze puzzle
+                    puzzle = std::make_unique<MazePuzzle>(font);
                 }
                 else {
 
