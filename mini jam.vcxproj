@@ -153,6 +153,7 @@
     <ClCompile Include="src\items\Container.cpp" />
     <ClCompile Include="src\items\Ingredient.cpp" />
     <ClCompile Include="src\puzzle\ConnectPuzzle.cpp" />
+    <ClCompile Include="src\puzzle\Dial_Lock_Puzzle.cpp" />
     <ClCompile Include="src\puzzle\SlidingPuzzle.cpp" />
     <ClCompile Include="src\puzzle\TarotPuzzle.cpp" />
     <ClCompile Include="src\rooms\KitchenRoom.cpp" />
@@ -181,6 +182,7 @@
     <ClInclude Include="src\items\Container.h" />
     <ClInclude Include="src\items\Ingredient.h" />
     <ClInclude Include="src\puzzle\ConnectPuzzle.h" />
+    <ClInclude Include="src\puzzle\Dial_Lock_Puzzle.h" />
     <ClInclude Include="src\puzzle\Puzzle.h" />
     <ClInclude Include="src\puzzle\SlidingPuzzle.h" />
     <ClInclude Include="src\puzzle\TarotPuzzle.h" />

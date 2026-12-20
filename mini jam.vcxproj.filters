@@ -105,6 +105,12 @@
     <ClCompile Include="src\ui\Panel.cpp">
       <Filter>src\ui</Filter>
     </ClCompile>
+    <ClCompile Include="Match3Puzzle.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\puzzle\Dial_Lock_Puzzle.cpp">
+      <Filter>src\puzzle</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\core\AnimatedSprite.h">
@@ -191,6 +197,15 @@
     <ClInclude Include="src\scenes\Room.h">
       <Filter>src\scenes</Filter>
     </ClInclude>
+    <ClInclude Include="Match3Puzzle.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="PotionRoom.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\puzzle\Dial_Lock_Puzzle.h">
+      <Filter>src\puzzle</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
@@ -243,5 +258,28 @@
     <ClInclude Include="Player.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="assets\props\collectables\aloevera.png">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="assets\props\collectables\crow skull.png">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="assets\props\collectables\eye.png">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="assets\props\collectables\finger.png">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="assets\props\collectables\horn.png">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="assets\props\collectables\rosemary.png">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="assets\props\collectables\slime.png">
+      <Filter>Resource Files</Filter>
+    </Image>
   </ItemGroup>
 </Project>

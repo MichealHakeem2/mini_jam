@@ -85,8 +85,8 @@ KitchenRoom::KitchenRoom(GameState& s, const sf::Font& f)
     // Ingredient 5: Rosemary - Direct collection
     addSpot(650.f, 135.f, 100.f, 100.f, 5, 5);
 
-    // Ingredient 6: Slime - Direct collection
-    addSpot(500.f, 360.f, 55.f, 55.f, 6, 0);
+    // Ingredient 6: Slime - Dial Lock Puzzle
+    addSpot(500.f, 360.f, 55.f, 55.f, 6, 6);
 }
 
 

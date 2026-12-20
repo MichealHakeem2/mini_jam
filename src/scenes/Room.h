@@ -19,6 +19,7 @@
 #include "../puzzle/SlidingPuzzle.h"
 #include "../puzzle/ConnectPuzzle.h"
 #include "../puzzle/TarotPuzzle.h"
+#include "../puzzle/Dial_Lock_Puzzle.h"
 #include "../props/PushableBox.h"
 #include "../../Player.h"
 
@@ -27,6 +28,7 @@
 //   3  = sliding puzzle 3x3
 //   4  = connect puzzle
 //   5  = tarot puzzle
+//   6  = dial lock puzzle
 class Room : public Scene {
 public:
 
@@ -698,6 +700,11 @@ protected:
 
                     // Connect puzzle
                     puzzle = std::make_unique<ConnectPuzzle>(font);
+                }
+                else if (spots[i].grid == 6) {
+
+                    // Dial lock puzzle
+                    puzzle = std::make_unique<DialLockPuzzle>(font);
                 }
                 else {
 
