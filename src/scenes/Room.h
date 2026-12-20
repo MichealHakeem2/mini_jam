@@ -20,8 +20,10 @@
 #include "../puzzle/ConnectPuzzle.h"
 #include "../puzzle/TarotPuzzle.h"
 #include "../puzzle/Dial_Lock_Puzzle.h"
+#include "../MemoryPuzzle.h"
 #include "../props/PushableBox.h"
 #include "../../Player.h"
+#include "../MazePuzzle.h"
 
 // Spot "grid" codes:
 //   0  = direct collection (press E)
@@ -691,7 +693,12 @@ protected:
             }
             else if (player.isOnGround()) {
 
-                if (spots[i].grid == 5) {
+                if (spots[i].grid == 6) {
+
+                    // Memory puzzle
+                    puzzle = std::make_unique<MemoryPuzzle>(font);
+                }
+                else if (spots[i].grid == 5) {
 
                     // Tarot puzzle
                     puzzle = std::make_unique<TarotPuzzle>(font);
@@ -705,6 +712,11 @@ protected:
 
                     // Dial lock puzzle
                     puzzle = std::make_unique<DialLockPuzzle>(font);
+                }
+                else if (spots[i].grid == 7) {
+
+                    // Maze puzzle
+                    puzzle = std::make_unique<MazePuzzle>(font);
                 }
                 else {
 

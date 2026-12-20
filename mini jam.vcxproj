@@ -146,6 +146,7 @@
     <ClCompile Include="Bat.cpp" />
     <ClCompile Include="HealthSystem.cpp" />
     <ClCompile Include="Match3Puzzle.cpp" />
+    <ClCompile Include="MazePuzzle.cpp" />
     <ClCompile Include="mini jam.cpp" />
     <ClCompile Include="src\core\AssetManager.cpp" />
     <ClCompile Include="src\items\Book.cpp" />
@@ -172,6 +173,8 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Match3Puzzle.h" />
+    <ClInclude Include="MazePuzzle.h" />
+    <ClInclude Include="MemoryPuzzle.h" />
     <ClInclude Include="PotionRoom.h" />
     <ClInclude Include="resource.h" />
     <ClInclude Include="src\core\AnimatedSprite.h" />

@@ -206,6 +206,9 @@
     <ClInclude Include="src\puzzle\Dial_Lock_Puzzle.h">
       <Filter>src\puzzle</Filter>
     </ClInclude>
+    <ClInclude Include="MemoryPuzzle.h">
+      <Filter>src\puzzle</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

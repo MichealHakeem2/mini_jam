@@ -75,10 +75,10 @@ LivingRoom::LivingRoom(GameState& s, const sf::Font& f)
     addSpot(720.f, 395.f, 55.f, 55.f, 0, 3);
 
     // Ingredient 1: Crow Skull
-    addSpot(955.f, 315.f, 70.f, 75.f, 1, 3);
+    addSpot(955.f, 315.f, 70.f, 75.f, 1, 7);
 
     // Ingredient 4: Horn - Direct collection
-    addSpot(600.f, 590.f, 55.f, 55.f, 4, 0);
+    addSpot(600.f, 590.f, 55.f, 55.f, 4, 6);
 }
 
 void LivingRoom::handleEvent(const sf::Event& e, sf::RenderWindow& w)
