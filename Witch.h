@@ -14,7 +14,7 @@ namespace witchAssets
     static const char* const kAngry = "assets/witch/witch_angry.png";
     static const char* const kVfx1 = "assets/witch/witch_vfx1.png";
     static const char* const kVfx2 = "assets/witch/witch_vfx2.png";
-    //=============================================================
+    
 }
 
 class Witch
