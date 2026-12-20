@@ -15,8 +15,6 @@ namespace witchAssets
     static const char* const kVfx1 = "assets/witch/witch_vfx1.png";
     static const char* const kVfx2 = "assets/witch/witch_vfx2.png";
 
-
-    static const char* const kSleep = "assets/witch/witch sleep.png";
 }
 
 class Witch
@@ -64,8 +62,6 @@ public:
         // ===== Witch sprites =====
         m_hasTex = m_tex.loadFromFile(witchAssets::kIdle);
         m_hasAngryTex = m_angryTex.loadFromFile(witchAssets::kAngry);
-        m_hasSleepTex = m_sleepTex.loadFromFile(witchAssets::kSleep);
-
         m_hasVfx[0] = m_vfxTex[0].loadFromFile(witchAssets::kVfx1);
         m_hasVfx[1] = m_vfxTex[1].loadFromFile(witchAssets::kVfx2);
 
