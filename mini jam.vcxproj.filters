@@ -108,9 +108,6 @@
     <ClCompile Include="Match3Puzzle.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Bandido.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\core\AnimatedSprite.h">
@@ -203,8 +200,8 @@
     <ClInclude Include="PotionRoom.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Bandido.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="MemoryPuzzle.h">
+      <Filter>src\puzzle</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

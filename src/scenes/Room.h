@@ -19,6 +19,7 @@
 #include "../puzzle/SlidingPuzzle.h"
 #include "../puzzle/ConnectPuzzle.h"
 #include "../puzzle/TarotPuzzle.h"
+#include "../MemoryPuzzle.h"
 #include "../props/PushableBox.h"
 #include "../../Player.h"
 
@@ -27,6 +28,7 @@
 //   3  = sliding puzzle 3x3
 //   4  = connect puzzle
 //   5  = tarot puzzle
+//   6  = memory puzzle
 class Room : public Scene {
 public:
 
@@ -689,7 +691,12 @@ protected:
             }
             else if (player.isOnGround()) {
 
-                if (spots[i].grid == 5) {
+                if (spots[i].grid == 6) {
+
+                    // Memory puzzle
+                    puzzle = std::make_unique<MemoryPuzzle>(font);
+                }
+                else if (spots[i].grid == 5) {
 
                     // Tarot puzzle
                     puzzle = std::make_unique<TarotPuzzle>(font);

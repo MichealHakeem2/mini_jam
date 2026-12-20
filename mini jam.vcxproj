@@ -143,7 +143,6 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="Bandido.cpp" />
     <ClCompile Include="Bat.cpp" />
     <ClCompile Include="HealthSystem.cpp" />
     <ClCompile Include="Match3Puzzle.cpp" />
@@ -171,8 +170,8 @@
     <ClCompile Include="src\ui\Panel.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Bandido.h" />
     <ClInclude Include="Match3Puzzle.h" />
+    <ClInclude Include="MemoryPuzzle.h" />
     <ClInclude Include="PotionRoom.h" />
     <ClInclude Include="resource.h" />
     <ClInclude Include="src\core\AnimatedSprite.h" />
