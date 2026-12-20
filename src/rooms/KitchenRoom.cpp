@@ -86,7 +86,7 @@ KitchenRoom::KitchenRoom(GameState& s, const sf::Font& f)
     addSpot(650.f, 135.f, 100.f, 100.f, 5, 5);
 
     // Ingredient 6: Slime - Dial Lock Puzzle
-    addSpot(500.f, 360.f, 55.f, 55.f, 6, 6);
+    addSpot(500.f, 360.f, 55.f, 55.f, 6, 8);
 }
 
 

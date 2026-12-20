@@ -708,7 +708,7 @@ protected:
                     // Connect puzzle
                     puzzle = std::make_unique<ConnectPuzzle>(font);
                 }
-                else if (spots[i].grid == 6) {
+                else if (spots[i].grid == 8) {
 
                     // Dial lock puzzle
                     puzzle = std::make_unique<DialLockPuzzle>(font);
