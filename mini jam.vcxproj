@@ -227,6 +227,7 @@
     <ClInclude Include="Witch.h" />
   </ItemGroup>
   <ItemGroup>
+    <Image Include="..\..\..\Downloads\maze.png" />
     <Image Include="assets\props\collectables\aloevera.png" />
     <Image Include="assets\props\collectables\crow skull.png" />
     <Image Include="assets\props\collectables\eye.png" />

@@ -111,6 +111,9 @@
     <ClCompile Include="src\puzzle\Dial_Lock_Puzzle.cpp">
       <Filter>src\puzzle</Filter>
     </ClCompile>
+    <ClCompile Include="MazePuzzle.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\core\AnimatedSprite.h">
@@ -209,6 +212,9 @@
     <ClInclude Include="MemoryPuzzle.h">
       <Filter>src\puzzle</Filter>
     </ClInclude>
+    <ClInclude Include="MazePuzzle.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
@@ -282,6 +288,9 @@
       <Filter>Resource Files</Filter>
     </Image>
     <Image Include="assets\props\collectables\slime.png">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="..\..\..\Downloads\maze.png">
       <Filter>Resource Files</Filter>
     </Image>
   </ItemGroup>
