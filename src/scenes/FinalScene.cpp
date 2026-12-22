@@ -3,7 +3,7 @@
 #include "../core/AssetManager.h"
 
 FinalScene::FinalScene(GameState& s, const sf::Font& f)
-    : state(s), text(f, "The End", 56), skip(f, "Skip", { 540.f, 640.f }, { 200.f, 55.f })
+    : state(s), text(f, "", 30), skip(f, "Skip", { 540.f, 640.f }, { 200.f, 55.f })
 {
     text.setPosition({ 100.f, 40.f });
 
