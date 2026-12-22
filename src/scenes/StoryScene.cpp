@@ -15,7 +15,7 @@ StoryScene::StoryScene(GameState& s, const Font&)
         if (!textures[i].loadFromFile(paths[i]))
             throw std::runtime_error(std::string("Failed to load ") + paths[i]);
 
-    durations = { 3.f,  3.f,  0.15f, 3.f,  4.f };
+    durations = { 5.f,  5.f,  0.15f, 5.f,  4.f };
 
     showImage(0);
 }
