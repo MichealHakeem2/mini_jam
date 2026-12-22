@@ -2,6 +2,7 @@
 
 #include <SFML/Graphics.hpp>
 #include <array>
+#include <optional>
 
 #include "Puzzle.h"
 #include "../ui/Button.h"
@@ -24,10 +25,14 @@ private:
     static constexpr float kResetDuration = 0.45f;
     static constexpr float kActivateTolerance = 2.f;
     static constexpr float kGlowStart = 10.f;
-    static constexpr float kDialRadius = 200.f;
+
+    static constexpr float kDialDiameter = 300.f;
+    static constexpr float kDecorDiameter = kDialDiameter * 1.79f;
+    static constexpr float kRingRadius = kDialDiameter * 0.64f;
+    static constexpr float kGrabRadius = kDialDiameter * 0.65f;
+    static constexpr float kArtZeroOffset = 180.f;
 
     float getMouseAngle(sf::Vector2f position) const;
-    sf::Vector2f numberLabelPos(int value) const;
 
     void updateDiamonds();
     void updateGlow();
@@ -38,9 +43,17 @@ private:
     const sf::Font& font;
     Button closeButton;
 
-    sf::CircleShape dial;
-    sf::CircleShape centerBall;
-    sf::ConvexShape pointerArrow;
+    sf::Texture bgTex;
+    sf::Texture dialTex;
+    sf::Texture decorTex;
+    sf::Texture knobTex;
+    sf::Texture eyeTex;
+
+    std::optional<sf::Sprite> bgSpr;
+    std::optional<sf::Sprite> dialSpr;
+    std::optional<sf::Sprite> decorSpr;
+    std::optional<sf::Sprite> knobSpr;
+    std::optional<sf::Sprite> eyeSpr;
 
     std::array<sf::ConvexShape, RoundCount> diamonds;
 
@@ -57,16 +70,11 @@ private:
     sf::Vector2f center;
     sf::Vector2f previousMousePosition;
 
-    // Current progress in the active round.
     float currentValue = 0.f;
-
-    // Negative rotation means anticlockwise.
     float ringRotation = 0.f;
 
-    // Current hidden round.
     int currentRound = 0;
 
-    // Circular glow intensity, from 0 to 1.
     float glowBrightness = 0.f;
 
     bool dragging = false;

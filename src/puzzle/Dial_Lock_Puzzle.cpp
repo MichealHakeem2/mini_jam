@@ -1,44 +1,59 @@
 #include "Dial_Lock_Puzzle.h"
 
 #include <cmath>
+#include <cstdint>
 #include <algorithm>
+#include <stdexcept>
 #include <string>
+#include <iostream>
+
+namespace {
+
+    void loadTex(sf::Texture& t, const std::string& path)
+    {
+        if (!t.loadFromFile(path))
+            throw std::runtime_error("Missing texture: " + path);
+
+        t.setSmooth(true);
+    }
+
+    sf::Sprite makeSprite(const sf::Texture& tex, sf::Vector2f pos, float diameter)
+    {
+        sf::Sprite s(tex);
+        sf::Vector2f size(tex.getSize());
+
+        s.setOrigin(size / 2.f);
+        s.setPosition(pos);
+        s.setScale({ diameter / size.x, diameter / size.x });
+
+        return s;
+    }
+
+}
 
 DialLockPuzzle::DialLockPuzzle(const sf::Font& f)
     : font(f),
-    closeButton(f, "Close", { 980.f, 630.f }, { 150.f, 45.f }),
+    // Close button: bottom-right corner
+    closeButton(f, "Close", { 1080.f, 640.f }, { 150.f, 45.f }),
     statusText(f, "", 30)
 {
-    center = { 500.f, 360.f };
+    // Dial in the middle of the 1280x720 window
+    center = { 640.f, 345.f };
+    std::cout << "NEW DIAL CODE\n";
 
-    dial.setRadius(kDialRadius);
-    dial.setOrigin({ kDialRadius, kDialRadius });
-    dial.setPosition(center);
-    dial.setFillColor(sf::Color(30, 30, 40));
-    dial.setOutlineThickness(6.f);
-    dial.setOutlineColor(sf::Color(150, 150, 165));
+    const std::string dir = "assets/puzzles/dial/";
 
-    // Fixed center ball.
-    centerBall.setRadius(25.f);
-    centerBall.setOrigin({ 25.f, 25.f });
-    centerBall.setPosition(center);
-    centerBall.setFillColor(sf::Color(65, 65, 80));
-    centerBall.setOutlineThickness(3.f);
-    centerBall.setOutlineColor(sf::Color(220, 190, 120));
+    loadTex(bgTex, dir + "bg.png");
+    loadTex(dialTex, dir + "dial.png");
+    loadTex(decorTex, dir + "outter_decor.png");
+    loadTex(knobTex, dir + "rotary_knob.png");
+    loadTex(eyeTex, dir + "eye_dim.png");
 
-    // Fixed arrow at the top of the dial.
-    // It points toward the number currently under the indicator.
-    pointerArrow.setPointCount(3);
-    pointerArrow.setPoint(0, { 0.f, 24.f });
-    pointerArrow.setPoint(1, { -14.f, 0.f });
-    pointerArrow.setPoint(2, { 14.f, 0.f });
-    pointerArrow.setPosition({
-        center.x,
-        center.y - kDialRadius - 5.f
-        });
-    pointerArrow.setFillColor(sf::Color(255, 220, 90));
-    pointerArrow.setOutlineThickness(2.f);
-    pointerArrow.setOutlineColor(sf::Color::White);
+    bgSpr = makeSprite(bgTex, center, kDialDiameter);
+    dialSpr = makeSprite(dialTex, center, kDialDiameter);
+    decorSpr = makeSprite(decorTex, center, kDecorDiameter);
+    knobSpr = makeSprite(knobTex, center, kDialDiameter * 0.53f);
+    eyeSpr = makeSprite(eyeTex, center, kDialDiameter * 0.24f);
 
     statusText.setFillColor(sf::Color(255, 230, 150));
 
@@ -50,9 +65,10 @@ DialLockPuzzle::DialLockPuzzle(const sf::Font& f)
         diamonds[i].setPoint(2, { 0.f, 22.f });
         diamonds[i].setPoint(3, { -22.f, 0.f });
 
+        // Centered under the dial
         diamonds[i].setPosition({
-            380.f + i * 120.f,
-            615.f
+            center.x + (i - (RoundCount - 1) / 2.f) * 120.f,
+            665.f
             });
 
         diamonds[i].setFillColor(sf::Color(40, 40, 50));
@@ -70,26 +86,6 @@ float DialLockPuzzle::getMouseAngle(sf::Vector2f position) const
     float dy = position.y - center.y;
 
     return std::atan2(dy, dx) * 180.f / 3.14159265f;
-}
-
-sf::Vector2f DialLockPuzzle::numberLabelPos(int value) const
-{
-    // Numbers increase clockwise around the ring.
-    // The ring itself rotates anticlockwise.
-    // This makes the values move upward beneath the fixed pointer.
-
-    float degrees =
-        -90.f + value * 3.6f + ringRotation;
-
-    float radians = degrees * 3.14159265f / 180.f;
-
-    // 100 shares the same position as 0, so place it slightly inward.
-    float radius = (value == 100) ? 125.f : 165.f;
-
-    return {
-        center.x + std::cos(radians) * radius,
-        center.y + std::sin(radians) * radius
-    };
 }
 
 void DialLockPuzzle::updateRound()
@@ -138,7 +134,6 @@ void DialLockPuzzle::updateGlow()
     }
     else
     {
-        // The glow dims during a small overshoot.
         glowBrightness =
             std::max(0.f, 1.f + distance / kActivateTolerance);
     }
@@ -232,9 +227,7 @@ void DialLockPuzzle::handleEvent(
 
             float distanceSquared = dx * dx + dy * dy;
 
-            float grabRadius = kDialRadius + 15.f;
-
-            if (distanceSquared <= grabRadius * grabRadius)
+            if (distanceSquared <= kGrabRadius * kGrabRadius)
             {
                 dragging = true;
                 previousMousePosition = mouse;
@@ -258,14 +251,12 @@ void DialLockPuzzle::handleEvent(
 
             float difference = currentAngle - previousAngle;
 
-            // Normalize the angle difference.
             if (difference < -180.f)
                 difference += 360.f;
 
             if (difference > 180.f)
                 difference -= 360.f;
 
-            // Only anticlockwise dragging increases the value.
             if (difference < 0.f)
             {
                 float increase = -difference / 3.6f;
@@ -273,8 +264,6 @@ void DialLockPuzzle::handleEvent(
                 currentValue += increase;
                 ringRotation -= increase * 3.6f;
 
-                // One full rotation brings the ring back to 0.
-                // It does not activate or fail the current round.
                 if (currentValue >= 100.f)
                 {
                     currentValue = 0.f;
@@ -298,16 +287,11 @@ void DialLockPuzzle::handleEvent(
 
             float target = targetValues[currentRound];
 
-            // A round activates only when the player releases
-            // within the allowed range.
             if (std::abs(currentValue - target) <= kActivateTolerance)
             {
                 activated[currentRound] = true;
             }
 
-            // Every release ends the attempt.
-            // A successful round advances after the reset.
-            // An unsuccessful round retries the same target.
             beginReset();
 
             updateDiamonds();
@@ -327,7 +311,6 @@ void DialLockPuzzle::update(float dt)
             resetTimer / kResetDuration
         );
 
-        // Smoothstep interpolation.
         float eased = t * t * (3.f - 2.f * t);
 
         currentValue = resetFrom * (1.f - eased);
@@ -374,117 +357,45 @@ void DialLockPuzzle::update(float dt)
 
     statusText.setPosition({
         center.x,
-        center.y - kDialRadius - 45.f
+        center.y - kDecorDiameter / 2.f - 25.f
         });
 }
 
 void DialLockPuzzle::draw(sf::RenderWindow& w)
 {
-    // Dim the room behind the puzzle.
+    // Darker overlay so the room's HUD text doesn't show through
     sf::RectangleShape dim({ 1280.f, 720.f });
-    dim.setFillColor(sf::Color(0, 0, 0, 170));
+    dim.setFillColor(sf::Color(0, 0, 0, 235));
     w.draw(dim);
 
-    // Circular glow around the dial.
-    // Its brightness follows the current round's progress.
-    int glowAlpha = static_cast<int>(
-        glowBrightness * 220.f
-        );
+    w.draw(*bgSpr);
+
+    dialSpr->setRotation(sf::degrees(kArtZeroOffset + ringRotation));
+    w.draw(*dialSpr);
+
+    w.draw(*decorSpr);
+    w.draw(*knobSpr);
+
+    float b = solved ? 1.f : glowBrightness;
+    auto v = static_cast<std::uint8_t>(80.f + b * 175.f);
+    eyeSpr->setColor(sf::Color(v, v, v));
+    w.draw(*eyeSpr);
+
+    int glowAlpha = static_cast<int>(glowBrightness * 220.f);
 
     if (glowAlpha > 0)
     {
-        sf::CircleShape outerGlow(kDialRadius + 9.f);
-        outerGlow.setOrigin({
-            kDialRadius + 9.f,
-            kDialRadius + 9.f
-            });
-        outerGlow.setPosition(center);
-        outerGlow.setFillColor(sf::Color::Transparent);
-        outerGlow.setOutlineThickness(15.f);
-        outerGlow.setOutlineColor(
-            sf::Color(255, 190, 35, glowAlpha)
-        );
-
-        w.draw(outerGlow);
-
-        sf::CircleShape innerGlow(kDialRadius + 2.f);
-        innerGlow.setOrigin({
-            kDialRadius + 2.f,
-            kDialRadius + 2.f
-            });
-        innerGlow.setPosition(center);
-        innerGlow.setFillColor(sf::Color::Transparent);
-        innerGlow.setOutlineThickness(5.f);
-        innerGlow.setOutlineColor(
-            sf::Color(255, 230, 100, glowAlpha)
-        );
-
-        w.draw(innerGlow);
+        sf::CircleShape g(kRingRadius);
+        g.setOrigin({ kRingRadius, kRingRadius });
+        g.setPosition(center);
+        g.setFillColor(sf::Color::Transparent);
+        g.setOutlineThickness(10.f);
+        g.setOutlineColor(sf::Color(255, 190, 35, glowAlpha));
+        w.draw(g, sf::BlendAdd);
     }
 
-    // Static dial background.
-    w.draw(dial);
-
-    // Static circular guide inside the dial.
-    sf::CircleShape innerRing(185.f);
-    innerRing.setOrigin({ 185.f, 185.f });
-    innerRing.setPosition(center);
-    innerRing.setFillColor(sf::Color::Transparent);
-    innerRing.setOutlineThickness(2.f);
-    innerRing.setOutlineColor(sf::Color(90, 90, 105));
-    w.draw(innerRing);
-
-    // Draw rotating tick marks.
-    for (int value = 0; value < 100; value += 10)
-    {
-        float degrees =
-            -90.f + value * 3.6f + ringRotation;
-
-        float radians =
-            degrees * 3.14159265f / 180.f;
-
-        sf::Vector2f position = {
-            center.x + std::cos(radians) * 185.f,
-            center.y + std::sin(radians) * 185.f
-        };
-
-        sf::RectangleShape tick({ 3.f, 12.f });
-        tick.setOrigin({ 1.5f, 6.f });
-        tick.setPosition(position);
-        tick.setRotation(sf::degrees(degrees + 90.f));
-        tick.setFillColor(sf::Color(210, 210, 220));
-
-        w.draw(tick);
-    }
-
-    // Draw the rotating numbers.
-    for (int value = 0; value <= 100; value += 10)
-    {
-        sf::Text label(font, std::to_string(value), 22);
-
-        label.setFillColor(
-            sf::Color(235, 235, 245)
-        );
-
-        sf::FloatRect bounds = label.getLocalBounds();
-
-        label.setOrigin({
-            bounds.position.x + bounds.size.x / 2.f,
-            bounds.position.y + bounds.size.y / 2.f
-            });
-
-        label.setPosition(numberLabelPos(value));
-
-        w.draw(label);
-    }
-
-    // The center ball and arrow never rotate.
-    w.draw(centerBall);
-    w.draw(pointerArrow);
-
-    // Round indicators.
-    for (const auto& diamond : diamonds)
-        w.draw(diamond);
+    for (const auto& d : diamonds)
+        w.draw(d);
 
     w.draw(statusText);
     closeButton.draw(w);
