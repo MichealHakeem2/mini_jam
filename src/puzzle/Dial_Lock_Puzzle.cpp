@@ -17,14 +17,23 @@ namespace {
         t.setSmooth(true);
     }
 
-    sf::Sprite makeSprite(const sf::Texture& tex, sf::Vector2f pos, float diameter)
+    sf::Vector2f canvasCenter(const sf::Texture& tex)
+    {
+        return sf::Vector2f(tex.getSize()) / 2.f;
+    }
+
+    // anchor: the visual centre of the artwork in source-texture pixels.
+    // Using the canvas centre instead would misalign textures that have
+    // padding or uneven ornaments on one side (dial.png, outter_decor.png).
+    sf::Sprite makeSprite(const sf::Texture& tex, sf::Vector2f anchor,
+        sf::Vector2f pos, float targetWidth)
     {
         sf::Sprite s(tex);
-        sf::Vector2f size(tex.getSize());
+        float scale = targetWidth / static_cast<float>(tex.getSize().x);
 
-        s.setOrigin(size / 2.f);
+        s.setOrigin(anchor);
         s.setPosition(pos);
-        s.setScale({ diameter / size.x, diameter / size.x });
+        s.setScale({ scale, scale });
 
         return s;
     }
@@ -39,7 +48,6 @@ DialLockPuzzle::DialLockPuzzle(const sf::Font& f)
 {
     // Dial in the middle of the 1280x720 window
     center = { 640.f, 345.f };
-    std::cout << "NEW DIAL CODE\n";
 
     const std::string dir = "assets/puzzles/dial/";
 
@@ -49,11 +57,20 @@ DialLockPuzzle::DialLockPuzzle(const sf::Font& f)
     loadTex(knobTex, dir + "rotary_knob.png");
     loadTex(eyeTex, dir + "eye_dim.png");
 
-    bgSpr = makeSprite(bgTex, center, kDialDiameter);
-    dialSpr = makeSprite(dialTex, center, kDialDiameter);
-    decorSpr = makeSprite(decorTex, center, kDecorDiameter);
-    knobSpr = makeSprite(knobTex, center, kDialDiameter * 0.53f);
-    eyeSpr = makeSprite(eyeTex, center, kDialDiameter * 0.24f);
+    // dial.png is 306x351 but the dial artwork itself spans y = 6..308,
+    // so its true centre is (153, 157), 18.5 px above the canvas centre.
+    // Rotating around the canvas centre made the dial orbit instead of spin.
+    const sf::Vector2f dialAnchor{ 153.f, 157.f };
+
+    // outter_decor.png is 549x525, but the circular opening is centred
+    // at (262.5, 269), not at the canvas centre (274.5, 262.5).
+    const sf::Vector2f decorAnchor{ 262.5f, 269.f };
+
+    bgSpr = makeSprite(bgTex, canvasCenter(bgTex), center, kDialDiameter);
+    dialSpr = makeSprite(dialTex, dialAnchor, center, kDialDiameter);
+    decorSpr = makeSprite(decorTex, decorAnchor, center, kDecorDiameter);
+    knobSpr = makeSprite(knobTex, canvasCenter(knobTex), center, kDialDiameter * 0.53f);
+    eyeSpr = makeSprite(eyeTex, canvasCenter(eyeTex), center, kDialDiameter * 0.24f);
 
     statusText.setFillColor(sf::Color(255, 230, 150));
 
@@ -262,13 +279,13 @@ void DialLockPuzzle::handleEvent(
                 float increase = -difference / 3.6f;
 
                 currentValue += increase;
-                ringRotation -= increase * 3.6f;
 
                 if (currentValue >= 100.f)
-                {
-                    currentValue = 0.f;
-                    ringRotation = 0.f;
-                }
+                    currentValue -= 100.f;
+
+                // Keep rotation derived from the value so the ring can
+                // never drift out of sync with the number under the pointer.
+                ringRotation = -currentValue * 3.6f;
 
                 updateGlow();
                 updateDiamonds();

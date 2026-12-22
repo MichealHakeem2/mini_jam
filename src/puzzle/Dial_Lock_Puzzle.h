@@ -30,7 +30,7 @@ private:
     static constexpr float kDecorDiameter = kDialDiameter * 1.79f;
     static constexpr float kRingRadius = kDialDiameter * 0.64f;
     static constexpr float kGrabRadius = kDialDiameter * 0.65f;
-    static constexpr float kArtZeroOffset = 180.f;
+    static constexpr float kArtZeroOffset = 162.f;
 
     float getMouseAngle(sf::Vector2f position) const;
 
